@@ -155,15 +155,17 @@ function renderPlans(m) {
     const c = document.createElement('article'); c.className = 'plan' + (p.destaque ? ' hot' : '');
     if (p.destaque) { const t = document.createElement('span'); t.className = 'tag'; t.append(icon('star'), document.createTextNode('Recomendado')); c.append(t); }
     const l = document.createElement('div'); l.className = 'pl-l';
+    const ic = document.createElement('span'); ic.className = 'pl-ic'; ic.append(icon(p.destaque ? 'gem' : 'cal'));
     const h = document.createElement('h3'); h.textContent = p.nome;
+    const eco = p !== ref && diaRef > 0 ? Math.round((1 - (p.preco / p.dias) / diaRef) * 100) : 0;
+    if (eco >= 5) { const e = document.createElement('span'); e.className = 'eco'; e.textContent = 'Economize ' + eco + '%'; h.append(e); }
     const per = document.createElement('p'); per.className = 'per'; per.textContent = 'Acesso por ' + p.dias + (p.dias === 1 ? ' dia' : ' dias') + ' · ' + brl(p.preco / p.dias) + '/dia';
+    const head = document.createElement('div'); head.className = 'pl-head'; const hd = document.createElement('div'); hd.append(h, per); head.append(ic, hd);
     const ul = document.createElement('ul');
     [p.limite + (p.limite === 1 ? ' conexão simultânea' : ' conexões simultâneas'), 'Liberação automática após o pagamento', 'Soma à validade atual'].forEach(t => { const li = document.createElement('li'); li.append(icon('check'), document.createTextNode(t)); ul.append(li); });
-    l.append(h, per, ul);
+    l.append(head, ul);
     const r = document.createElement('div'); r.className = 'pl-r';
     const pr = document.createElement('b'); pr.textContent = brl(p.preco); const sm = document.createElement('small'); sm.textContent = PERIODO(p.dias); r.append(pr, sm);
-    const eco = p !== ref && diaRef > 0 ? Math.round((1 - (p.preco / p.dias) / diaRef) * 100) : 0;
-    if (eco >= 5) { const e = document.createElement('span'); e.className = 'eco'; e.textContent = 'Economize ' + eco + '%'; r.append(e); }
     const main = document.createElement('div'); main.className = 'pl-main'; main.append(l, r);
     const pix = document.createElement('button'); pix.type = 'button'; pix.className = 'btn pixb ' + (p.destaque ? 'primary' : ''); pix.textContent = verbo + ' com Pix'; pix.onclick = () => comprar(p, pix, 'pix');
     const bt = document.createElement('div'); bt.className = 'pl-btns'; bt.append(pix);
