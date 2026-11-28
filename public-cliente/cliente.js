@@ -34,7 +34,9 @@ function tile(label, value, o = {}) {
     if (!txt) { v.textContent = 'Use a senha que você digitou ao entrar'; v.classList.add('hint'); return; }
     try { await navigator.clipboard.writeText(txt); t.classList.add('ok'); setTimeout(() => t.classList.remove('ok'), 1400); } catch { }
   };
-  act.append(cp); t.append(l, v, act); return t;
+  act.append(cp);
+  const ic = document.createElement('span'); ic.className = 't-ic'; ic.append(icon({ 'Usuário': 'user', Senha: 'lock', Servidor: 'laptop', Porta: 'bolt', UUID: 'key', Link: 'wave' }[label] || 'key'));
+  t.append(ic, l, v, act); return t;
 }
 
 function row(label, value) {
@@ -126,7 +128,7 @@ function renderConta() {
   const app = $('#aApp'); if (cfg.appUrl) { app.href = cfg.appUrl; app.textContent = cfg.appLabel || 'Baixar aplicativo'; app.hidden = false; } else app.hidden = true;
 
   const pode = m.vendas && m.planos.length && m.status !== 'bloqueado';
-  $('#aPlanos').hidden = !pode;
+  $('#aPlanos').hidden = !pode; $('#aTrust').hidden = !pode;
   if (pode) {
     $('#aPlanosT').textContent = m.teste ? 'Assinar um plano' : 'Renovar acesso';
     $('#aPlanosP').textContent = m.teste ? 'Escolha o plano e continue com o mesmo usuário e senha.' : 'Os dias do plano são somados à sua validade atual — não perde nada.';
@@ -145,27 +147,27 @@ async function gerarUuid() {
 
 /* ---------- planos / renovação ---------- */
 
-function ticket(c, h, pr, per, ul, btns, hint) {
-  const top = document.createElement('div'); top.className = 'plan-top'; top.append(h, pr, per);
-  const perf = document.createElement('div'); perf.className = 'perf';
-  const bot = document.createElement('div'); bot.className = 'plan-bot'; bot.append(ul, ...btns, hint);
-  c.append(top, perf, bot); return c;
-}
+const PERIODO = d => ({ 30: '/mês', 90: '/trimestre', 180: '/semestre', 365: '/ano' }[d] || '/' + d + ' dias');
 function renderPlans(m) {
   const grid = $('#planGrid'), verbo = m.teste ? 'Assinar' : 'Renovar';
+  const ref = m.planos.reduce((a, p) => p.dias < a.dias ? p : a, m.planos[0]), diaRef = ref.preco / ref.dias;
   grid.replaceChildren(...m.planos.map(p => {
     const c = document.createElement('article'); c.className = 'plan' + (p.destaque ? ' hot' : '');
+    if (p.destaque) { const t = document.createElement('span'); t.className = 'tag'; t.append(icon('star'), document.createTextNode('Recomendado')); c.append(t); }
+    const l = document.createElement('div'); l.className = 'pl-l';
     const h = document.createElement('h3'); h.textContent = p.nome;
-    if (p.destaque) { const t = document.createElement('span'); t.className = 'tag'; t.textContent = 'Mais escolhido'; h.append(t); }
-    const pr = document.createElement('div'); pr.className = 'price';
-    const b = document.createElement('b'); b.textContent = brl(p.preco); const sm = document.createElement('small'); sm.textContent = '/ ' + p.dias + (p.dias === 1 ? ' dia' : ' dias'); pr.append(b, sm);
-    const per = document.createElement('p'); per.className = 'per'; per.textContent = 'equivale a ' + brl(p.preco / p.dias) + ' por dia';
+    const per = document.createElement('p'); per.className = 'per'; per.textContent = 'Acesso por ' + p.dias + (p.dias === 1 ? ' dia' : ' dias') + ' · ' + brl(p.preco / p.dias) + '/dia';
     const ul = document.createElement('ul');
-    ['+' + p.dias + (p.dias === 1 ? ' dia' : ' dias') + ' de acesso', p.limite + (p.limite === 1 ? ' conexão simultânea' : ' conexões simultâneas'), 'Liberação automática após o pagamento'].forEach(t => { const li = document.createElement('li'); li.append(icon('check'), document.createTextNode(t)); ul.append(li); });
-    const pix = document.createElement('button'); pix.type = 'button'; pix.className = 'btn ' + (p.destaque ? 'primary' : ''); pix.textContent = verbo + ' com Pix'; pix.onclick = () => comprar(p, pix, 'pix');
-    const card = document.createElement('button'); card.type = 'button'; card.className = 'btn card-btn'; card.textContent = verbo + ' com cartão'; card.onclick = () => comprar(p, card, cfg.cartao ? 'cartao' : 'mp');
-    const hint = document.createElement('p'); hint.className = 'meios'; hint.textContent = cfg.cartao ? 'Crédito ou débito, sem sair desta página' : 'Cartão de crédito, débito ou boleto';
-    return ticket(c, h, pr, per, ul, [pix, card], hint);
+    [p.limite + (p.limite === 1 ? ' conexão simultânea' : ' conexões simultâneas'), 'Liberação automática após o pagamento', 'Soma à validade atual'].forEach(t => { const li = document.createElement('li'); li.append(icon('check'), document.createTextNode(t)); ul.append(li); });
+    l.append(h, per, ul);
+    const r = document.createElement('div'); r.className = 'pl-r';
+    const pr = document.createElement('b'); pr.textContent = brl(p.preco); const sm = document.createElement('small'); sm.textContent = PERIODO(p.dias); r.append(pr, sm);
+    const eco = p !== ref && diaRef > 0 ? Math.round((1 - (p.preco / p.dias) / diaRef) * 100) : 0;
+    if (eco >= 5) { const e = document.createElement('span'); e.className = 'eco'; e.textContent = 'Economize ' + eco + '%'; r.append(e); }
+    const main = document.createElement('div'); main.className = 'pl-main'; main.append(l, r);
+    const pix = document.createElement('button'); pix.type = 'button'; pix.className = 'btn pixb ' + (p.destaque ? 'primary' : ''); pix.textContent = verbo + ' com Pix'; pix.onclick = () => comprar(p, pix, 'pix');
+    const bt = document.createElement('div'); bt.className = 'pl-btns'; bt.append(pix);
+    c.append(main, bt); return c;
   }));
 }
 async function comprar(p, btn, metodo) {

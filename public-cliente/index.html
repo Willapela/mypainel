@@ -11,7 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="manifest" href="/cliente/manifest.webmanifest">
 <link rel="icon" href="/cliente/icon.png">
-<link rel="stylesheet" href="/cliente/cliente.css?v=v14">
+<link rel="stylesheet" href="/cliente/cliente.css?v=v16">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -42,6 +42,7 @@
   <symbol id="i-user" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5" fill="currentColor" fill-opacity=".22"/><path d="M20 21a8 8 0 0 0-16 0" /></g></symbol>
   <symbol id="i-eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" /><circle cx="12" cy="12" r="3" fill="currentColor" fill-opacity=".22"/></g></symbol>
   <symbol id="i-eyeoff" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49" /><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" /><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" /><path d="m2 2 20 20" /></g></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" fill="currentColor" fill-opacity=".3"/></g></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="12" y2="12" /><line x1="4" x2="20" y1="6" y2="6" /><line x1="4" x2="20" y1="18" y2="18" /></g></symbol>
 </svg>
 
@@ -86,15 +87,15 @@
 
   <!-- Minha conta -->
   <section id="vConta" class="conta" hidden>
-    <div class="acc-hero">
-      <svg class="rings" viewBox="0 0 620 620" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="310" cy="310" r="80"/><circle cx="310" cy="310" r="150"/><circle cx="310" cy="310" r="220"/><circle cx="310" cy="310" r="290"/></svg>
-      <div class="acc-id">
-        <span class="av" id="aAv" aria-hidden="true">A</span>
-        <div><small>Minha conta</small><h1 id="aUser"></h1><span id="aBadge" class="badge"></span></div>
-      </div>
+    <div class="me">
       <div class="ring" id="ring" role="img" aria-label="Dias restantes">
-        <svg viewBox="0 0 188 188"><circle class="trk" cx="94" cy="94" r="76"/><circle class="arc" id="ringArc" cx="94" cy="94" r="76"/></svg>
-        <div class="mid"><b id="ringNum">0</b><span id="ringLbl">dias restantes</span></div>
+        <svg viewBox="0 0 188 188" aria-hidden="true"><circle class="trk" cx="94" cy="94" r="84"/><circle class="arc" id="ringArc" cx="94" cy="94" r="84"/></svg>
+        <span class="av" id="aAv" aria-hidden="true">A</span>
+      </div>
+      <h1 id="aUser"></h1>
+      <div class="me-chips">
+        <span class="dchip"><svg aria-hidden="true"><use href="#i-clock"/></svg><b id="ringNum">0</b><span id="ringLbl">dias restantes</span></span>
+        <span id="aBadge" class="badge"></span>
       </div>
     </div>
 
@@ -105,18 +106,13 @@
     </div>
     <p id="aWarn" class="warn-note" hidden></p>
 
+    <h2 class="sh">Dados de acesso</h2>
     <div class="panel conn">
-      <div class="conn-main">
-        <div class="conn-h">
-          <span class="conn-ic"><svg aria-hidden="true"><use href="#i-key"/></svg></span>
-          <div><h2>Seus dados de acesso</h2><p class="muted small">Copie cada campo e cole no aplicativo.</p></div>
-        </div>
-        <div id="aDados" class="tiles"></div>
-        <div class="btns">
-          <button id="aCopyAll" class="btn primary" type="button">Copiar tudo</button>
-          <button id="aUuid" class="btn ghost" type="button" hidden>Gerar UUID do V2Ray</button>
-          <a id="aApp" class="btn download" target="_blank" rel="noopener" hidden>Baixar aplicativo</a>
-        </div>
+      <div id="aDados" class="tiles"></div>
+      <div class="btns">
+        <button id="aCopyAll" class="btn primary" type="button">Copiar tudo</button>
+        <button id="aUuid" class="btn ghost" type="button" hidden>Gerar UUID do V2Ray</button>
+        <a id="aApp" class="btn download" target="_blank" rel="noopener" hidden>Baixar aplicativo</a>
       </div>
       <aside class="how">
         <h3>Como conectar</h3>
@@ -138,7 +134,11 @@
       <div class="sec-h"><h2 id="aPlanosT">Renovar acesso</h2><p class="muted" id="aPlanosP"></p></div>
       <div id="planGrid" class="plans"></div>
       <p id="planErr" class="err center" role="alert"></p>
-      <p class="secure"><svg><use href="#i-lock"/></svg> Pagamento seguro pelo Mercado Pago. Você não digita dados de cartão aqui</p>
+    </div>
+    <div class="tr3" id="aTrust" hidden>
+      <div><svg aria-hidden="true"><use href="#i-shield"/></svg><span>Ambiente 100% seguro</span></div>
+      <div><svg aria-hidden="true"><use href="#i-pix"/></svg><span>Pagamento via Pix</span></div>
+      <div><svg aria-hidden="true"><use href="#i-bolt"/></svg><span>Ativação imediata</span></div>
     </div>
     <p class="center" id="aSuporte" hidden><a id="aWa" class="btn wa soft" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-wa"/></svg>Falar com o suporte</a></p>
   </section>
@@ -194,6 +194,6 @@
     <small>Área do cliente. Pagamentos processados pelo Mercado Pago</small>
   </div>
 </footer>
-<script src="/cliente/cliente.js?v=v14"></script>
+<script src="/cliente/cliente.js?v=v16"></script>
 </body>
 </html>
