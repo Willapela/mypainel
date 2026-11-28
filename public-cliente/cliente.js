@@ -282,7 +282,7 @@ async function pushRender() {
   $('#pushP').textContent = 'Receba uma notificação neste aparelho quando faltarem ' + dias + ' dias para o acesso vencer.';
   if (!PUSH_OK) {
     btn.hidden = true;
-    $('#pushP').textContent = /iPhone|iPad|iPod/.test(navigator.userAgent) ? 'No iPhone, toque em Compartilhar e em "Adicionar à Tela de Início". Depois abra o Painel por lá e ative os avisos.' : 'Este navegador não aceita notificações. Tente pelo Chrome ou pelo Firefox.';
+    $('#pushP').textContent = /iPhone|iPad|iPod/.test(navigator.userAgent) ? 'No iPhone, toque em Compartilhar e em "Adicionar à Tela de Início". Depois abra o site por lá e ative os avisos.' : 'Este navegador não aceita notificações. Tente pelo Chrome ou pelo Firefox.';
     return;
   }
   btn.hidden = false;

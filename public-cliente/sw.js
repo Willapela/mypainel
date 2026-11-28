@@ -3,7 +3,7 @@ self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('push', e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch { }
-  e.waitUntil(self.registration.showNotification(d.title || 'Painel', {
+  e.waitUntil(self.registration.showNotification(d.title || 'COMPANY', {
     body: d.body || '', icon: '/cliente/icon.png', badge: '/cliente/icon.png', tag: 'vencimento', renotify: true, data: { url: d.url || '/cliente/' }
   }));
 });

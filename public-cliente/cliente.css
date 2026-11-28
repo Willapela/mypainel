@@ -552,3 +552,10 @@ body{background:radial-gradient(700px 420px at 50% -8%,rgba(99,70,200,.22),trans
 .conta .stats .stat:nth-child(n) svg{background:none;box-shadow:none}
 .conta .stat b{word-break:normal;white-space:nowrap;font-size:15.5px}
 @media (max-width:420px){.conta .stat b{font-size:14px}.conta .stat{padding:14px 10px}}
+/* ======== logo COMPANY ======== */
+.logo{width:auto;height:auto;border-radius:0;background:none;box-shadow:none;display:grid;place-items:center}
+.logo svg{width:40px;height:40px;filter:drop-shadow(0 0 7px rgba(139,92,246,.65))}
+.brand{gap:10px}
+.wm{font-weight:800;font-size:.8em;letter-spacing:.2em;margin-right:-.2em;background:linear-gradient(90deg,#fff,#cdbdff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.brand.lg .logo svg{width:52px;height:52px}
+.dev-top .logo svg{width:34px;height:34px}.dev-top b.wm{font-size:15px}
