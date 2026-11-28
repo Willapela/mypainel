@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#07050f">
+<meta name="theme-color" content="#06040e">
 <meta name="robots" content="noindex">
 <meta name="description" content="Gere um teste grátis ou assine um plano. Pagou com Pix ou cartão, seu acesso é liberado na hora.">
 <link rel="icon" href="/teste/logo.svg" type="image/svg+xml">
@@ -11,11 +11,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/teste/teste.css?v=v13">
+<link rel="stylesheet" href="/teste/teste.css?v=v14">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <defs><linearGradient id="lg-s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset=".5" stop-color="#8b5cf6"/><stop offset="1" stop-color="#e879f9"/></linearGradient><linearGradient id="lg-c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e0d4ff"/><stop offset=".55" stop-color="#b57bff"/><stop offset="1" stop-color="#f0abfc"/></linearGradient></defs>
+  <defs>
+    <linearGradient id="lg-s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset=".5" stop-color="#8b5cf6"/><stop offset="1" stop-color="#e879f9"/></linearGradient>
+    <linearGradient id="lg-c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ede9fe"/><stop offset=".55" stop-color="#c084fc"/><stop offset="1" stop-color="#f0abfc"/></linearGradient>
+  </defs>
   <symbol id="i-logo" viewBox="0 0 48 48"><path d="M24 3 42.2 13.5v21L24 45 5.8 34.5v-21z" fill="#0c0820" stroke="url(#lg-s)" stroke-width="2.4" stroke-linejoin="round"/><path d="M24 8.2 37.7 16.1v15.8L24 39.8 10.3 31.9V16.1z" fill="none" stroke="url(#lg-s)" stroke-opacity=".3" stroke-width="1" stroke-linejoin="round"/><path d="M31.3 17.9A9.5 9.5 0 1 0 31.3 30.1" fill="none" stroke="url(#lg-c)" stroke-width="4.2" stroke-linecap="round"/><circle cx="34.2" cy="24" r="2" fill="#67e8f9"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="12" y2="12" /><line x1="4" x2="20" y1="6" y2="6" /><line x1="4" x2="20" y1="18" y2="18" /></g></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></g></symbol>
@@ -56,7 +59,7 @@
 </header>
 
 <main id="topo">
-  <!-- Pagamento: Pix / confirmação / acesso liberado (ocupa a página toda enquanto estiver ativo) -->
+  <!-- Pagamento: Pix / confirmação / acesso liberado -->
   <div class="c">
     <section id="pay" class="card pay" hidden aria-live="polite">
       <div id="payWait" hidden>
@@ -111,6 +114,7 @@
         <i class="dots" aria-hidden="true"></i>
         <div class="c hero-in">
           <div class="hero-txt">
+            <span class="eyebrow"><i class="dot-live"></i> Liberação instantânea</span>
             <h1>Gere seu acesso e conecte em segundos</h1>
             <p class="lead">Teste grátis por <b data-horas>algumas horas</b> ou assine um plano. Pagou com Pix ou cartão, seu usuário e senha aparecem na tela, sem esperar atendimento.</p>
             <div class="cta">
@@ -126,17 +130,26 @@
 
           <div class="live" aria-hidden="true">
             <div class="dev">
-              <div class="dev-top"><span class="logo"><svg aria-hidden="true"><use href="#i-logo"/></svg></span><b class="wm">COMPANY</b><span class="state"><i></i><span>Liberando…</span></span></div>
+              <div class="dev-top">
+                <span class="logo"><svg aria-hidden="true"><use href="#i-logo"/></svg></span>
+                <b class="wm">COMPANY</b>
+                <span class="state"><i></i><span>Liberando…</span></span>
+              </div>
               <ul class="log">
                 <li><span class="ck"><svg><use href="#i-check"/></svg></span>Gerando usuário e senha</li>
                 <li><span class="ck"><svg><use href="#i-check"/></svg></span>Criando seu acesso no servidor</li>
                 <li><span class="ck"><svg><use href="#i-check"/></svg></span>Tudo pronto para conectar</li>
               </ul>
-              <div class="cred"><div><span>Usuário</span><b>cliA1b2c3</b></div><div><span>Senha</span><b>••••••••</b></div></div>
-              <div class="wave"><i style="--h:30%;animation-delay:3.7s"></i><i style="--h:55%;animation-delay:3.75s"></i><i style="--h:42%;animation-delay:3.8s"></i><i style="--h:78%;animation-delay:3.85s"></i><i style="--h:60%;animation-delay:3.9s"></i><i style="--h:92%;animation-delay:3.95s"></i><i style="--h:68%;animation-delay:4s"></i><i style="--h:100%;animation-delay:4.05s"></i><i style="--h:74%;animation-delay:4.1s"></i><i style="--h:50%;animation-delay:4.15s"></i></div>
+              <div class="cred">
+                <div><span>Usuário</span><b>cliA1b2c3</b></div>
+                <div><span>Senha</span><b>••••••••</b></div>
+              </div>
+              <div class="wave">
+                <i style="--h:30%;animation-delay:3.7s"></i><i style="--h:55%;animation-delay:3.75s"></i><i style="--h:42%;animation-delay:3.8s"></i><i style="--h:78%;animation-delay:3.85s"></i><i style="--h:60%;animation-delay:3.9s"></i><i style="--h:92%;animation-delay:3.95s"></i><i style="--h:68%;animation-delay:4s"></i><i style="--h:100%;animation-delay:4.05s"></i><i style="--h:74%;animation-delay:4.1s"></i><i style="--h:50%;animation-delay:4.15s"></i>
+              </div>
             </div>
             <div class="chip-float"><svg><use href="#i-bolt"/></svg> Pix aprovado</div>
-            <p class="note">Exemplo ilustrativo</p>
+            <p class="note">Exemplo ilustrativo de liberação automática</p>
           </div>
         </div>
       </section>
@@ -154,7 +167,11 @@
 
     <!-- Como funciona -->
     <section id="como" class="sec c">
-      <div class="sec-h"><h2>Do teste ao plano em três passos</h2><p class="muted">Sem fila, sem formulário e sem esperar resposta de ninguém.</p></div>
+      <div class="sec-h">
+        <span class="kicker">Passo a passo</span>
+        <h2>Do teste ao plano em três passos</h2>
+        <p class="muted">Sem fila, sem formulário e sem esperar resposta de ninguém.</p>
+      </div>
       <ol class="steps">
         <li class="step">
           <div class="art a1"><span class="num">1</span><div class="mini"><div class="fake-btn">Gerar meu teste grátis</div><div class="ln m"></div><div class="ln s"></div></div></div>
@@ -163,7 +180,7 @@
         <li class="step">
           <div class="art a2"><span class="num">2</span>
             <div class="col"><span class="pill on"><svg><use href="#i-pix"/></svg>Pix</span><span class="pill"><svg><use href="#i-card"/></svg>Cartão</span></div>
-            <svg class="qrm" viewBox="0 0 21 21" aria-hidden="true"><path fill="#0b1437" d="M0 0h7v7H0zM14 0h7v7h-7zM0 14h7v7H0zM2 2v3h3V2zM16 2v3h3V2zM2 16v3h3v-3zM9 0h2v2H9zM9 3h3v2H9zM8 6h2v2H8zM11 7h3v2h-3zM0 9h2v2H0zM3 9h3v2H3zM8 9h3v3H8zM13 10h2v2h-2zM17 9h4v2h-4zM9 14h2v3H9zM12 14h3v2h-3zM16 13h2v3h-2zM19 15h2v3h-2zM12 18h3v3h-3zM17 18h2v3h-2zM9 19h2v2H9z"/></svg>
+            <svg class="qrm" viewBox="0 0 21 21" aria-hidden="true"><path fill="#f4f1ff" d="M0 0h7v7H0zM14 0h7v7h-7zM0 14h7v7H0zM2 2v3h3V2zM16 2v3h3V2zM2 16v3h3v-3zM9 0h2v2H9zM9 3h3v2H9zM8 6h2v2H8zM11 7h3v2h-3zM0 9h2v2H0zM3 9h3v2H3zM8 9h3v3H8zM13 10h2v2h-2zM17 9h4v2h-4zM9 14h2v3H9zM12 14h3v2h-3zM16 13h2v3h-2zM19 15h2v3h-2zM12 18h3v3h-3zM17 18h2v3h-2zM9 19h2v2H9z"/></svg>
           </div>
           <div class="body"><h3>Escolha seu plano</h3><p>Gostou? Pague com Pix (QR Code ou copia e cola) ou com cartão, direto pelo Mercado Pago.</p></div>
         </li>
@@ -176,7 +193,11 @@
 
     <!-- Vantagens -->
     <section id="vantagens" class="sec c">
-      <div class="sec-h"><h2>Feito para ser simples</h2><p class="muted">Tudo automático, do pagamento à liberação.</p></div>
+      <div class="sec-h">
+        <span class="kicker">Por que escolher</span>
+        <h2>Feito para ser simples</h2>
+        <p class="muted">Tudo automático, do pagamento à liberação.</p>
+      </div>
       <div class="bento">
         <article class="feat big">
           <span class="ico"><svg><use href="#i-bolt"/></svg></span>
@@ -196,6 +217,7 @@
     <section id="teste" class="sec c">
       <div id="trial" class="trial">
         <div class="trial-txt">
+          <span class="kicker">Acesso imediato</span>
           <h2>Teste grátis, sem cartão</h2>
           <p class="muted" id="intro">Gere seu acesso de teste e veja como funciona.</p>
           <ul class="ticks">
@@ -224,7 +246,11 @@
 
     <!-- Planos -->
     <section id="planos" class="sec c" hidden>
-      <div class="sec-h"><h2>Gostou? Escolha seu plano</h2><p class="muted">Pagamento seguro pelo Mercado Pago. O acesso é liberado automaticamente na hora.</p></div>
+      <div class="sec-h">
+        <span class="kicker">Assinatura</span>
+        <h2>Gostou? Escolha seu plano</h2>
+        <p class="muted">Pagamento seguro pelo Mercado Pago. O acesso é liberado automaticamente na hora.</p>
+      </div>
       <div id="planGrid" class="plans"></div>
       <p id="planErr" class="err center" role="alert"></p>
       <p class="secure"><svg><use href="#i-lock"/></svg> Você não digita nenhum dado de pagamento nesta página</p>
@@ -232,7 +258,10 @@
 
     <!-- Dúvidas -->
     <section id="duvidas" class="sec c">
-      <div class="sec-h"><h2>Perguntas frequentes</h2></div>
+      <div class="sec-h">
+        <span class="kicker">Tire suas dúvidas</span>
+        <h2>Perguntas frequentes</h2>
+      </div>
       <div class="faq">
         <details><summary>O teste é realmente grátis? <svg aria-hidden="true"><use href="#i-chev"/></svg></summary><p>Sim. Você gera o teste sem cartão e sem cadastro. Cada rede pode gerar um teste por dia.</p></details>
         <details><summary>Quanto tempo leva para liberar depois de pagar? <svg aria-hidden="true"><use href="#i-chev"/></svg></summary><p>Em geral, poucos segundos. Quando o pagamento é confirmado, seu usuário e senha aparecem nesta mesma página. Se você fechar a aba, é só reabrir esta página no mesmo aparelho.</p></details>
@@ -265,6 +294,6 @@
     <small>Pagamentos processados pelo Mercado Pago</small>
   </div>
 </footer>
-<script src="/teste/teste.js?v=v13"></script>
+<script src="/teste/teste.js?v=v14"></script>
 </body>
 </html>
