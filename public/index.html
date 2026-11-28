@@ -5,16 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#07050f">
-<title>Painel</title>
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<title>COMPANY · Painel</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/style.css?v=v12">
+<link rel="stylesheet" href="/style.css?v=v13">
 </head>
 <body>
 
 <!-- Ícones (sprite) -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs><linearGradient id="lg-s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset=".5" stop-color="#8b5cf6"/><stop offset="1" stop-color="#e879f9"/></linearGradient><linearGradient id="lg-c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e0d4ff"/><stop offset=".55" stop-color="#b57bff"/><stop offset="1" stop-color="#f0abfc"/></linearGradient></defs>
+  <symbol id="i-logo" viewBox="0 0 48 48"><path d="M24 3 42.2 13.5v21L24 45 5.8 34.5v-21z" fill="#0c0820" stroke="url(#lg-s)" stroke-width="2.4" stroke-linejoin="round"/><path d="M24 8.2 37.7 16.1v15.8L24 39.8 10.3 31.9V16.1z" fill="none" stroke="url(#lg-s)" stroke-opacity=".3" stroke-width="1" stroke-linejoin="round"/><path d="M31.3 17.9A9.5 9.5 0 1 0 31.3 30.1" fill="none" stroke="url(#lg-c)" stroke-width="4.2" stroke-linecap="round"/><circle cx="34.2" cy="24" r="2" fill="#67e8f9"/></symbol>
   <defs>
     <symbol id="i-eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" /><circle cx="12" cy="12" r="3" fill="currentColor" fill-opacity=".22"/></g></symbol>
     <symbol id="i-eyeoff" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49" /><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" /><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" /><path d="m2 2 20 20" /></g></symbol>
@@ -56,7 +59,7 @@
 <main id="login" class="login" hidden>
   <section class="login-art" aria-hidden="true">
     <div class="orb o1"></div><div class="orb o2"></div>
-    <div class="brand lg"><div class="logo">P</div><span>Painel</span></div>
+    <div class="brand lg"><div class="logo"><svg aria-hidden="true"><use href="#i-logo"/></svg></div><span class="wm">COMPANY</span></div>
     <h2>Todos os seus acessos,<br>num só lugar.</h2>
     <ul>
       <li><svg class="ic"><use href="#i-shield"/></svg> Contas, validade e limites sob controle</li>
@@ -66,7 +69,7 @@
   </section>
   <section class="login-side">
     <form id="loginForm" class="login-card">
-      <div class="brand"><div class="logo">P</div><span>Painel</span></div>
+      <div class="brand"><div class="logo"><svg aria-hidden="true"><use href="#i-logo"/></svg></div><span class="wm">COMPANY</span></div>
       <h1>Entrar</h1>
       <p class="muted">Acesse com o seu usuário e senha.</p>
       <label class="field">Usuário<input name="user" autocomplete="username" required placeholder="admin"></label>
@@ -81,7 +84,7 @@
 <div id="app" class="shell" hidden>
 
   <aside class="side">
-    <div class="brand"><div class="logo">P</div><span>Painel</span></div>
+    <div class="brand"><div class="logo"><svg aria-hidden="true"><use href="#i-logo"/></svg></div><span class="wm">COMPANY</span></div>
 
     <nav class="nav" aria-label="Navegação principal">
       <button class="nav-item on" data-v="home" type="button"><svg class="ic"><use href="#i-home"/></svg><span>Visão geral</span></button>
@@ -365,6 +368,6 @@
 <dialog id="testDlg"><div class="dlg-card"><h2 id="credTitle">Usuário criado</h2><p class="muted" id="credSub"></p><div class="cred-box" id="credBox"></div><label class="field">Texto completo<textarea id="testCopyArea" readonly rows="5"></textarea></label><div class="row wrap"><button type="button" class="btn" id="credNew" hidden>Gerar novo UUID</button><button type="button" class="btn" id="testCopy"><svg class="ic"><use href="#i-copy"/></svg> Copiar tudo</button><button type="button" class="btn primary" id="testOk">Ok</button></div></div></dialog>
 
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="/app.js?v=v12"></script>
+<script src="/app.js?v=v13"></script>
 </body>
 </html>

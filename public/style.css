@@ -556,3 +556,10 @@ dialog::backdrop { background: rgba(4, 2, 12, .72); backdrop-filter: blur(6px) }
 .cu-stat .kpi-l{display:block}
 .icon-btn{border-radius:11px}.icon-btn .ic{width:17px;height:17px}
 .icon-btn:hover .ic{filter:drop-shadow(0 0 6px currentColor)}
+
+/* ======== logo COMPANY ======== */
+.logo { width: auto; height: auto; border-radius: 0; background: none; box-shadow: none }
+.logo svg { width: 40px; height: 40px; filter: drop-shadow(0 0 7px rgba(139, 92, 246, .65)) }
+.brand { gap: 10px }
+.brand.lg .logo svg { width: 54px; height: 54px }
+.wm { font-weight: 800; font-size: .8em; letter-spacing: .2em; margin-right: -.2em; background: linear-gradient(90deg, #fff, #cdbdff); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent }
