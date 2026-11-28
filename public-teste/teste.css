@@ -452,3 +452,10 @@ svg{stroke-width:2}
 .t-btn{color:#ddd6fe}
 .chips svg,.ticks svg{box-shadow:none}
 .step .art .pill svg{color:#c4b5fd}
+/* ======== logo COMPANY ======== */
+.logo{width:auto;height:auto;border-radius:0;background:none;box-shadow:none;display:grid;place-items:center}
+.logo svg{width:40px;height:40px;filter:drop-shadow(0 0 7px rgba(139,92,246,.65))}
+.brand{gap:10px}
+.wm{font-weight:800;font-size:.8em;letter-spacing:.2em;margin-right:-.2em;background:linear-gradient(90deg,#fff,#cdbdff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.brand.lg .logo svg{width:52px;height:52px}
+.dev-top .logo svg{width:34px;height:34px}.dev-top b.wm{font-size:15px}
