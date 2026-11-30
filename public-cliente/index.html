@@ -139,4 +139,45 @@
         <img id="pixQr" class="qr" alt="QR Code do Pix" width="224" height="224" hidden>
         <div class="pixcode"><code id="pixCode"></code><button type="button" id="pixCopy">Copiar código Pix</button></div>
         <p class="timer" id="pixTimer"></p>
-        <button type="button" id="
+        <button type="button" id="pixNew" class="btn ghost" hidden>Gerar novo Pix</button>
+      </div>
+      <div id="payCard" hidden>
+        <span class="pill-pay">Checkout Seguro</span>
+        <h2>Renovar com cartão</h2>
+        <p class="muted" id="cardInfo"></p>
+        <div id="cardBrick" class="brick"></div>
+        <p id="cardErr" class="err" role="alert"></p>
+        <button type="button" id="cardBack" class="btn ghost">Cancelar</button>
+      </div>
+      <div id="payOk" hidden>
+        <div class="badge-ok"><svg aria-hidden="true"><use href="#i-check"/></svg></div>
+        <h2>Renovação concluída!</h2>
+        <p class="muted" id="payPlano">Os novos dias já foram somados ao seu acesso.</p>
+      </div>
+    </section>
+
+    <!-- Planos para Renovação -->
+    <div id="renewSec" class="card sec-card">
+      <div class="card-head">
+        <div>
+          <h2>Renovar assinatura</h2>
+          <p class="muted">Escolha um plano abaixo. Os dias são somados ao seu saldo atual.</p>
+        </div>
+      </div>
+      <div id="planGrid" class="plans"></div>
+      <p id="planErr" class="err center" role="alert"></p>
+      <p class="secure"><svg aria-hidden="true"><use href="#i-shield"/></svg> Pagamento seguro processado pelo Mercado Pago</p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="c foot-in">
+    <a class="brand" href="/teste/"><span class="logo"><svg aria-hidden="true"><use href="#i-logo"/></svg></span><span class="wm">COMPANY</span></a>
+    <small>Área exclusiva do cliente · Pagamentos protegidos pelo Mercado Pago</small>
+  </div>
+</footer>
+
+<script src="/cliente/cliente.js?v=v1"></script>
+</body>
+</html>
