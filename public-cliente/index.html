@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#05050a">
 <meta name="robots" content="noindex">
-<meta name="description" content="Gere seu teste grátis agora ou assine um plano com liberação automática na hora via Pix ou cartão.">
+<meta name="description" content="Acesse sua conta, visualize seus dados de conexão e renove seu plano automaticamente.">
 <link rel="icon" href="/teste/logo.svg" type="image/svg+xml">
-<title>COMPANY · Acesso Rápido & Planos</title>
+<title>COMPANY · Área do Cliente</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/teste/teste.css?v=v18">
+<link rel="stylesheet" href="/cliente/cliente.css?v=v1">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -20,299 +20,123 @@
     <linearGradient id="lg-c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8fafc"/><stop offset=".55" stop-color="#7dd3fc"/><stop offset="1" stop-color="#6ee7b7"/></linearGradient>
   </defs>
   <symbol id="i-logo" viewBox="0 0 48 48"><path d="M24 3 42.2 13.5v21L24 45 5.8 34.5v-21z" fill="#090d16" stroke="url(#lg-s)" stroke-width="2.4" stroke-linejoin="round"/><path d="M24 8.2 37.7 16.1v15.8L24 39.8 10.3 31.9V16.1z" fill="none" stroke="url(#lg-s)" stroke-opacity=".32" stroke-width="1" stroke-linejoin="round"/><path d="M31.3 17.9A9.5 9.5 0 1 0 31.3 30.1" fill="none" stroke="url(#lg-c)" stroke-width="4.2" stroke-linecap="round"/><circle cx="34.2" cy="24" r="2.2" fill="#34d399"/></symbol>
-  <symbol id="i-menu" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></g></symbol>
-  <symbol id="i-close" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g></symbol>
-  <symbol id="i-wa" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></g></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" fill="currentColor" fill-opacity=".2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></g></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4" fill="currentColor" fill-opacity=".2"/><path d="M20 21a8 8 0 0 0-16 0"/></g></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" fill="currentColor" fill-opacity=".2"/></g></symbol>
   <symbol id="i-dl" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></g></symbol>
-  <symbol id="i-lock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" fill="currentColor" fill-opacity=".22"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></g></symbol>
-  <symbol id="i-bolt" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" fill="currentColor" fill-opacity=".22"/></g></symbol>
-  <symbol id="i-card" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2" fill="currentColor" fill-opacity=".22"/><line x1="2" x2="22" y1="10" y2="10"/></g></symbol>
-  <symbol id="i-gift" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1" fill="currentColor" fill-opacity=".22"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></g></symbol>
-  <symbol id="i-users" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4" fill="currentColor" fill-opacity=".22"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></g></symbol>
-  <symbol id="i-shield" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" fill="currentColor" fill-opacity=".22"/><path d="m9 12 2 2 4-4"/></g></symbol>
-  <symbol id="i-msg" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" fill="currentColor" fill-opacity=".22"/></g></symbol>
-  <symbol id="i-arrow" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></g></symbol>
-  <symbol id="i-chev" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></g></symbol>
-  <symbol id="i-wave" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5.2 9.2a9.5 9.5 0 0 1 13.6 0"/><path d="M8.2 12.4a5.2 5.2 0 0 1 7.6 0"/></g><circle cx="12" cy="16.4" r="1.9" fill="currentColor"/></symbol>
-  <symbol id="i-phone" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2" fill="currentColor" fill-opacity=".22"/><path d="M12 18h.01"/></g></symbol>
-  <symbol id="i-laptop" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45L4 16"/></g></symbol>
-  <symbol id="i-tablet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2" ry="2" fill="currentColor" fill-opacity=".22"/><line x1="12" x2="12.01" y1="18" y2="18"/></g></symbol>
-  <symbol id="i-power" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></g></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></g></symbol>
+  <symbol id="i-wa" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" fill="currentColor" fill-opacity=".2"/><path d="m9 12 2 2 4-4"/></g></symbol>
   <symbol id="i-pix" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2.5 21.5 12 12 21.5 2.5 12z"/><path d="M8.5 12h7M12.5 9l3 3-3 3"/></g></symbol>
 </svg>
 
 <header class="nav">
   <div class="c nav-in">
-    <a class="brand" href="#topo">
+    <a class="brand" href="/teste/">
       <span class="logo"><svg aria-hidden="true"><use href="#i-logo"/></svg></span>
       <span class="wm">COMPANY</span>
     </a>
-    <nav class="nav-links" id="navLinks" aria-label="Seções">
-      <a href="#como">Como funciona</a>
-      <a href="#vantagens">Vantagens</a>
-      <a href="#planos" data-needs="plans">Planos</a>
-      <a href="#duvidas">Dúvidas</a>
-      <a href="/cliente/">Área do cliente</a>
-    </nav>
     <div class="nav-actions">
-      <a class="btn ghost sm hide-m" href="/cliente/">Entrar</a>
-      <a class="btn primary sm" href="#teste">Testar grátis</a>
+      <a class="btn ghost sm" href="/teste/">Teste grátis &amp; planos</a>
+      <button id="logoutBtn" class="btn danger sm" type="button" hidden><svg aria-hidden="true"><use href="#i-out"/></svg> Sair</button>
     </div>
-    <button class="burger" id="burger" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="navLinks"><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
   </div>
 </header>
 
-<main id="topo">
-  <!-- Pagamento: Pix / confirmação / acesso liberado -->
-  <div class="c">
+<main class="c main-wrap">
+  <!-- Tela de Login -->
+  <section id="loginBox" class="auth-wrap">
+    <div class="card auth-card">
+      <div class="auth-head">
+        <span class="kicker"><svg aria-hidden="true"><use href="#i-lock"/></svg> Área do Cliente</span>
+        <h1>Acesse sua conta</h1>
+        <p class="muted">Entre com seu usuário e senha para ver seus dados de conexão ou renovar seu plano.</p>
+      </div>
+
+      <form id="loginForm" class="auth-form" autocomplete="on">
+        <label>
+          <span>Usuário</span>
+          <div class="inp-wrap">
+            <svg aria-hidden="true"><use href="#i-user"/></svg>
+            <input id="loginUser" name="usuario" type="text" placeholder="Seu usuário" required autocomplete="username">
+          </div>
+        </label>
+
+        <label>
+          <span>Senha</span>
+          <div class="inp-wrap">
+            <svg aria-hidden="true"><use href="#i-lock"/></svg>
+            <input id="loginPass" name="senha" type="password" placeholder="Sua senha" required autocomplete="current-password">
+          </div>
+        </label>
+
+        <p id="loginErr" class="err" role="alert"></p>
+
+        <button id="loginBtn" class="btn primary lg" type="submit">Entrar no painel</button>
+      </form>
+
+      <div class="auth-foot">
+        <p class="muted">Ainda não tem acesso?</p>
+        <a class="btn ghost sm" href="/teste/#teste">Gerar teste grátis agora</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Painel do Cliente Logado -->
+  <section id="dashBox" class="dash" hidden>
+    <!-- Cabeçalho de status da conta -->
+    <div class="dash-top">
+      <div>
+        <span class="eyebrow"><i class="dot-live"></i> Conta conectada</span>
+        <h1>Olá, <span id="cliNome">Cliente</span></h1>
+        <p class="muted" id="cliSub">Gerencie suas credenciais e renove sua assinatura com liberação imediata.</p>
+      </div>
+      <div class="dash-btns">
+        <a id="appDl" class="btn download sm" target="_blank" rel="noopener" hidden><svg aria-hidden="true"><use href="#i-dl"/></svg> Baixar aplicativo</a>
+        <a id="waBtn" data-wa class="btn wa soft sm" target="_blank" rel="noopener" hidden><svg aria-hidden="true"><use href="#i-wa"/></svg> Suporte</a>
+      </div>
+    </div>
+
+    <!-- Resumo em 3 cards -->
+    <div class="stats">
+      <div class="stat">
+        <span class="stat-lbl">Status do acesso</span>
+        <b id="stStatus" class="st-badge ok">Ativo</b>
+      </div>
+      <div class="stat">
+        <span class="stat-lbl">Validade</span>
+        <b id="stExpira">—</b>
+      </div>
+      <div class="stat">
+        <span class="stat-lbl">Conexões simultâneas</span>
+        <b id="stLimite">—</b>
+      </div>
+    </div>
+
+    <!-- Credenciais -->
+    <div class="card sec-card">
+      <div class="card-head">
+        <div>
+          <h2>Seus dados de conexão</h2>
+          <p class="muted">Copie e cole no aplicativo para conectar.</p>
+        </div>
+      </div>
+      <dl id="cliDados" class="cred-list"></dl>
+    </div>
+
+    <!-- Área de Pagamento (Pix / Cartão / Aprovado) -->
     <section id="pay" class="card pay" hidden aria-live="polite">
       <div id="payWait" hidden>
         <div class="spinner" aria-hidden="true"></div>
-        <h2>Confirmando seu pagamento…</h2>
-        <p class="muted">Pode levar alguns segundos. Não feche esta página: seu acesso aparece aqui assim que o pagamento for aprovado.</p>
-        <a id="payRetry" class="btn ghost" hidden>Abrir o pagamento de novo</a>
+        <h2>Confirmando pagamento…</h2>
+        <p class="muted">Aguarde alguns segundos. Seus dias serão adicionados automaticamente.</p>
       </div>
       <div id="payPix" hidden>
         <span class="pill-pay">Pix Instantâneo</span>
-        <h2>Pague com Pix</h2>
+        <h2>Renovar com Pix</h2>
         <p class="muted" id="pixInfo">Escaneie o QR Code no app do seu banco ou copie o código.</p>
-        <img id="pixQr" class="qr" alt="QR Code do Pix" width="230" height="230" hidden>
+        <img id="pixQr" class="qr" alt="QR Code do Pix" width="224" height="224" hidden>
         <div class="pixcode"><code id="pixCode"></code><button type="button" id="pixCopy">Copiar código Pix</button></div>
         <p class="timer" id="pixTimer"></p>
-        <ol class="pay-steps">
-          <li>Abra o app do seu banco e entre na área Pix.</li>
-          <li>Escaneie o QR Code ou cole o código copiado.</li>
-          <li>Confirme o pagamento. Seu acesso libera na hora nesta tela.</li>
-        </ol>
-        <button type="button" id="pixNew" class="btn ghost" hidden>Gerar novo Pix</button>
-      </div>
-      <div id="payCard" hidden>
-        <span class="pill-pay">Checkout Seguro</span>
-        <h2>Pague com cartão</h2>
-        <p class="muted" id="cardInfo"></p>
-        <div id="cardBrick" class="brick"></div>
-        <p id="cardErr" class="err" role="alert"></p>
-        <p class="secure"><svg aria-hidden="true"><use href="#i-lock"/></svg> Dados criptografados e enviados direto ao Mercado Pago</p>
-        <button type="button" id="cardBack" class="btn ghost">Escolher outro plano</button>
-      </div>
-      <div id="payOk" hidden>
-        <div class="badge-ok"><svg aria-hidden="true"><use href="#i-check"/></svg></div>
-        <h2>Pagamento aprovado!</h2>
-        <p class="muted" id="payPlano">Seu acesso já está liberado e pronto para uso.</p>
-        <dl id="payDados"></dl>
-        <p class="warn-note" id="payNota">Salve seus dados agora. Por segurança, a senha fica visível aqui por 24 horas.</p>
-        <a id="appDl3" class="btn download" target="_blank" rel="noopener" hidden>Baixar aplicativo</a>
-        <a class="btn ghost" href="/cliente/">Ir para a área do cliente</a>
-      </div>
-      <div id="payBad" hidden>
-        <h2 id="payBadT">Não conseguimos concluir</h2>
-        <p class="muted" id="payBadP"></p>
-        <a id="wa3" class="btn wa" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-wa"/></svg>Falar no WhatsApp</a>
-      </div>
-    </section>
-  </div>
-
-  <div id="landing">
-    <!-- Hero -->
-    <section class="hero">
-      <div class="hero-glow" aria-hidden="true"></div>
-      <div class="hero-grid" aria-hidden="true"></div>
-      <div class="c hero-in">
-        <div class="hero-txt">
-          <span class="eyebrow"><i class="dot-live"></i> Sistema 100% automático · 24h</span>
-          <h1>Conexão rápida, liberada na hora</h1>
-          <p class="lead">Gere um teste grátis de <b data-horas>algumas horas</b> sem cadastro ou assine um plano. Pagou no Pix ou cartão, seu usuário e senha aparecem na tela em segundos.</p>
-          <div class="cta">
-            <a class="btn primary lg" href="#teste">Gerar teste grátis <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-            <a class="btn line-w lg" href="#planos" data-needs="plans">Ver planos</a>
-          </div>
-          <ul class="chips">
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg> Sem cartão para testar</li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg> Liberação imediata</li>
-            <li id="fromChip" hidden><svg aria-hidden="true"><use href="#i-check"/></svg> <span id="fromTxt"></span></li>
-          </ul>
-        </div>
-
-        <!-- Cartão de simulação ao vivo (sem sobreposição de textos) -->
-        <div class="live" aria-hidden="true">
-          <div class="chip-float"><svg><use href="#i-bolt"/></svg> Pix aprovado na hora</div>
-          <div class="dev">
-            <div class="dev-top">
-              <span class="logo"><svg aria-hidden="true"><use href="#i-logo"/></svg></span>
-              <div class="dev-title">
-                <b class="wm">COMPANY</b>
-                <small>Provisionamento automático</small>
-              </div>
-              <div class="state">
-                <span class="st-wait"><i></i>Liberando</span>
-                <span class="st-ok"><i></i>Conectado</span>
-              </div>
-            </div>
-
-            <ul class="log">
-              <li><span class="ck"><svg><use href="#i-check"/></svg></span>Gerando usuário e senha</li>
-              <li><span class="ck"><svg><use href="#i-check"/></svg></span>Ativando acesso no servidor</li>
-              <li><span class="ck"><svg><use href="#i-check"/></svg></span>Pronto para conectar</li>
-            </ul>
-
-            <div class="cred">
-              <div><span>Usuário</span><b>cliA1b2c3</b></div>
-              <div><span>Senha</span><b>••••••••</b></div>
-            </div>
-
-            <div class="wave-bar">
-              <div class="wave">
-                <i style="--h:38%"></i><i style="--h:68%"></i><i style="--h:52%"></i><i style="--h:88%"></i><i style="--h:64%"></i><i style="--h:100%"></i><i style="--h:76%"></i><i style="--h:92%"></i><i style="--h:60%"></i><i style="--h:82%"></i>
-              </div>
-              <span>12 ms · Online</span>
-            </div>
-          </div>
-          <p class="note">Simulação de entrega automática após pagamento</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Faixa de garantias -->
-    <div class="c">
-      <div class="trust">
-        <div><span class="t-ico c1"><svg aria-hidden="true"><use href="#i-bolt"/></svg></span><p><b>Entrega imediata</b><span>Pagou, o acesso aparece na tela.</span></p></div>
-        <div><span class="t-ico c2"><svg aria-hidden="true"><use href="#i-pix"/></svg></span><p><b>Pix e cartão</b><span>Aprovação automática sem espera.</span></p></div>
-        <div><span class="t-ico c3"><svg aria-hidden="true"><use href="#i-gift"/></svg></span><p><b>Teste sem compromisso</b><span>Experimente antes de assinar.</span></p></div>
-        <div><span class="t-ico c4"><svg aria-hidden="true"><use href="#i-shield"/></svg></span><p><b>Pagamento blindado</b><span>Processado direto no Mercado Pago.</span></p></div>
-      </div>
-    </div>
-
-    <!-- Como funciona -->
-    <section id="como" class="sec c">
-      <div class="sec-h">
-        <span class="kicker">Simples e direto</span>
-        <h2>Comece a usar em 3 passos</h2>
-        <p class="muted">Sem formulários longos e sem precisar chamar ninguém no atendimento.</p>
-      </div>
-      <ol class="steps">
-        <li class="step">
-          <div class="step-top"><span class="num">01</span><span class="step-tag">Grátis</span></div>
-          <h3>Gere seu teste</h3>
-          <p>Clique no botão abaixo e receba usuário e senha na mesma hora para testar a velocidade.</p>
-        </li>
-        <li class="step">
-          <div class="step-top"><span class="num">02</span><span class="step-tag">Instantâneo</span></div>
-          <h3>Escolha seu plano</h3>
-          <p>Gostou do serviço? Selecione o plano ideal e pague com Pix ou cartão direto na página.</p>
-        </li>
-        <li class="step">
-          <div class="step-top"><span class="num">03</span><span class="step-tag">Automático</span></div>
-          <h3>Conecte no app</h3>
-          <p>Assim que o pagamento confirma, seus dados aparecem na tela. Só colar no aplicativo e usar.</p>
-        </li>
-      </ol>
-    </section>
-
-    <!-- Teste grátis -->
-    <section id="teste" class="sec c">
-      <div id="trial" class="trial">
-        <div class="trial-txt">
-          <span class="kicker">Experimente agora</span>
-          <h2>Teste grátis sem cartão</h2>
-          <p class="muted" id="intro">Gere seu acesso de teste e comprove a estabilidade antes de assinar.</p>
-          <ul class="ticks">
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg> Usuário e senha gerados na hora</li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg> Sem pedir CPF, e-mail ou cartão</li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg> 1 teste gratuito por dia por rede</li>
-          </ul>
-        </div>
-        <div class="trial-box">
-          <div id="pre">
-            <div class="box-head">
-              <h3>Gerar acesso de teste</h3>
-              <span class="badge-free">GRÁTIS</span>
-            </div>
-            <p class="muted">Toque no botão para criar suas credenciais temporárias.</p>
-            <div id="ts"></div>
-            <p id="err" class="err" role="alert"></p>
-            <button id="gerar" class="btn primary lg" type="button">Gerar meu teste grátis <svg aria-hidden="true"><use href="#i-bolt"/></svg></button>
-          </div>
-          <div id="res" hidden>
-            <p class="ok-line"><svg aria-hidden="true"><use href="#i-check"/></svg> Teste liberado! Copie os dados abaixo:</p>
-            <dl id="dados"></dl>
-            <p class="timer" id="tempo"></p>
-            <a id="appDl" class="btn download" target="_blank" rel="noopener" hidden>Baixar aplicativo</a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Planos -->
-    <section id="planos" class="sec c" hidden>
-      <div class="sec-h">
-        <span class="kicker">Planos e preços</span>
-        <h2>Escolha o plano ideal para você</h2>
-        <p class="muted">Pagamento seguro pelo Mercado Pago. Seu acesso é ativado automaticamente.</p>
-      </div>
-      <div id="planGrid" class="plans"></div>
-      <p id="planErr" class="err center" role="alert"></p>
-      <p class="secure"><svg><use href="#i-lock"/></svg> Ambiente protegido · Seus dados de cartão não ficam salvos neste site</p>
-    </section>
-
-    <!-- Vantagens -->
-    <section id="vantagens" class="sec c">
-      <div class="sec-h">
-        <span class="kicker">Diferenciais</span>
-        <h2>Tudo pensado para não te deixar esperando</h2>
-        <p class="muted">Automação completa do primeiro clique até a renovação.</p>
-      </div>
-      <div class="bento">
-        <article class="feat big">
-          <span class="ico"><svg><use href="#i-bolt"/></svg></span>
-          <h3>Pagou, conectou na hora</h3>
-          <p>Nosso sistema identifica a confirmação do Mercado Pago em tempo real e cria seu acesso automaticamente na mesma página.</p>
-          <div class="flow"><span><svg><use href="#i-pix"/></svg>Pagamento</span><i></i><span><svg><use href="#i-check"/></svg>Aprovado</span><i></i><span><svg><use href="#i-wave"/></svg>Online</span></div>
-        </article>
-        <article class="feat"><span class="ico"><svg><use href="#i-card"/></svg></span><h3>Pix ou Cartão</h3><p>Pague via QR Code, Pix Copia e Cola, crédito ou débito sem sair desta tela.</p><div class="tags"><span>Pix</span><span>Crédito</span><span>Débito</span></div></article>
-        <article class="feat"><span class="ico"><svg><use href="#i-users"/></svg></span><h3>Multi-telas</h3><p>Escolha planos com 1 ou mais conexões simultâneas para usar no celular, tablet ou notebook.</p><div class="devs"><svg><use href="#i-phone"/></svg><svg><use href="#i-tablet"/></svg><svg><use href="#i-laptop"/></svg></div></article>
-        <article class="feat"><span class="ico"><svg><use href="#i-shield"/></svg></span><h3>Privacidade total</h3><p>Não pedimos dados pessoais desnecessários e o pagamento ocorre direto no Mercado Pago.</p></article>
-        <article class="feat" data-needs="wa"><span class="ico"><svg><use href="#i-msg"/></svg></span><h3>Suporte rápido</h3><p>Precisa de ajuda para configurar o aplicativo? Nossa equipe atende direto no WhatsApp.</p></article>
-      </div>
-    </section>
-
-    <!-- Dúvidas -->
-    <section id="duvidas" class="sec c">
-      <div class="sec-h">
-        <span class="kicker">Dúvidas frequentes</span>
-        <h2>Perguntas e respostas</h2>
-      </div>
-      <div class="faq">
-        <details><summary>O teste grátis precisa de cartão ou cadastro? <svg aria-hidden="true"><use href="#i-chev"/></svg></summary><p>Não. Basta clicar em gerar teste e seu usuário e senha aparecem imediatamente na tela. Cada rede tem direito a um teste gratuito por dia.</p></details>
-        <details><summary>Em quanto tempo meu acesso libera após pagar? <svg aria-hidden="true"><use href="#i-chev"/></svg></summary><p>Na hora. Assim que o banco confirma o Pix ou o cartão, suas credenciais aparecem automaticamente nesta mesma página.</p></details>
-        <details><summary>E se eu fechar a página sem querer depois de pagar? <svg aria-hidden="true"><use href="#i-chev"/></svg></summary><p>É só abrir esta mesma página novamente no mesmo navegador/celular que ela recupera e exibe seus dados de acesso (por até 24 horas), ou acessar a Área do cliente.</p></details>
-        <details><summary>Posso usar em mais de um aparelho ao mesmo tempo? <svg aria-hidden="true"><use href="#i-chev"/></svg></summary><p>Sim, basta escolher um plano que inclua a quantidade de conexões simultâneas que você precisa.</p></details>
-        <details><summary>Como faço para renovar quando estiver vencendo? <svg aria-hidden="true"><use href="#i-chev"/></svg></summary><p>Entre na <a href="/cliente/">Área do cliente</a> com seu usuário e senha atuais e clique em renovar. Os novos dias são somados ao seu saldo restante.</p></details>
-      </div>
-    </section>
-
-    <!-- CTA Final -->
-    <section class="c final-wrap">
-      <div class="final">
-        <h2>Pronto para testar agora?</h2>
-        <p>Gere seu acesso gratuito em menos de 10 segundos e veja como funciona.</p>
-        <a class="btn primary lg" href="#teste">Gerar meu teste grátis <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-      </div>
-    </section>
-  </div>
-</main>
-
-<footer class="foot">
-  <div class="c foot-in">
-    <a class="brand" href="#topo"><span class="logo"><svg aria-hidden="true"><use href="#i-logo"/></svg></span><span class="wm">COMPANY</span></a>
-    <div class="links">
-      <a class="btn ghost sm" href="/cliente/">Área do cliente</a>
-      <a id="appDl2" class="btn download soft sm" target="_blank" rel="noopener" hidden>Baixar aplicativo</a>
-      <a id="wa2" data-wa class="btn wa soft sm" target="_blank" rel="noopener" hidden><svg aria-hidden="true"><use href="#i-wa"/></svg>Suporte WhatsApp</a>
-    </div>
-    <small>Pagamentos processados com segurança pelo Mercado Pago</small>
-  </div>
-</footer>
-<script src="/teste/teste.js?v=v18"></script>
-</body>
-</html>
+        <button type="button" id="
