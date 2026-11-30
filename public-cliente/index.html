@@ -11,7 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="manifest" href="/cliente/manifest.webmanifest">
 
-<link rel="stylesheet" href="/cliente/cliente.css?v=v18">
+<link rel="stylesheet" href="/cliente/cliente.css?v=v19">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -90,23 +90,26 @@
 
   <!-- Minha conta -->
   <section id="vConta" class="conta" hidden>
-    <div class="me">
-      <div class="ring" id="ring" role="img" aria-label="Dias restantes">
-        <svg viewBox="0 0 188 188" aria-hidden="true"><defs><linearGradient id="ringg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset=".55" stop-color="#8b5cf6"/><stop offset="1" stop-color="#e879f9"/></linearGradient></defs><circle class="trk" cx="94" cy="94" r="84"/><circle class="arc" id="ringArc" cx="94" cy="94" r="84"/></svg>
-        <span class="av" id="aAv" aria-hidden="true">A</span>
-      </div>
-      <h1 id="aUser"></h1>
-      <div class="me-chips">
-        <span class="dchip"><svg aria-hidden="true"><use href="#i-clock"/></svg><b id="ringNum">0</b><span id="ringLbl">dias restantes</span></span>
+    <article class="mc" aria-label="Seu cartão de membro">
+      <span class="mc-shine" aria-hidden="true"></span>
+      <header class="mc-top">
+        <span class="mc-brand"><svg aria-hidden="true"><use href="#i-logo"/></svg><b class="wm">COMPANY</b></span>
         <span id="aBadge" class="badge"></span>
+      </header>
+      <div class="mc-mid">
+        <span class="mc-chip" aria-hidden="true"></span>
+        <div class="gauge ring" id="ring" role="img" aria-label="Dias restantes">
+          <svg viewBox="0 0 188 188" aria-hidden="true"><defs><linearGradient id="ringg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e2b0"/><stop offset=".5" stop-color="#c79dff"/><stop offset="1" stop-color="#e879f9"/></linearGradient></defs><circle class="trk" cx="94" cy="94" r="76"/><circle class="arc" id="ringArc" cx="94" cy="94" r="76"/></svg>
+          <div class="g-in"><b id="ringNum">0</b><span id="ringLbl">dias restantes</span></div>
+        </div>
       </div>
-    </div>
-
-    <div class="stats">
-      <div class="stat"><svg aria-hidden="true"><use href="#i-cal"/></svg><span>Validade</span><b id="aExp"></b><small id="aDias"></small></div>
-      <div class="stat"><svg aria-hidden="true"><use href="#i-users"/></svg><span>Conexões</span><b id="aLim"></b><small>ao mesmo tempo</small></div>
-      <div class="stat"><svg aria-hidden="true"><use href="#i-gift"/></svg><span>Tipo</span><b id="aTipo"></b><small id="aTipoS"></small></div>
-    </div>
+      <div class="mc-name"><small>Titular</small><h1 id="aUser"></h1><span id="aAv" hidden>A</span></div>
+      <dl class="mc-stats">
+        <div><dt>Validade</dt><dd id="aExp"></dd><small id="aDias"></small></div>
+        <div><dt>Conexões</dt><dd id="aLim"></dd><small>ao mesmo tempo</small></div>
+        <div><dt>Tipo</dt><dd id="aTipo"></dd><small id="aTipoS"></small></div>
+      </dl>
+    </article>
     <p id="aWarn" class="warn-note" hidden></p>
 
     <h2 class="sh">Dados de acesso</h2>
@@ -197,6 +200,6 @@
     <small>Área do cliente. Pagamentos processados pelo Mercado Pago</small>
   </div>
 </footer>
-<script src="/cliente/cliente.js?v=v18"></script>
+<script src="/cliente/cliente.js?v=v19"></script>
 </body>
 </html>
