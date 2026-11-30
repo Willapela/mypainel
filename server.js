@@ -925,7 +925,21 @@ const SALE = {
     };
   }).filter(p => p.nome && p.dias >= 1 && p.dias <= 3650 && p.preco >= 1 && p.limite >= 1 && p.limite <= 1000)
 };
-SALE.on = !!(SALE.token && /^https?:\/\//.test(SALE.url) && SALE.planos.length);
+// Provedores: MP (Mercado Pago) e/ou Asaas. PIX_PROVIDER = quem gera o Pix; CARD_PROVIDER = quem recebe o cartão (link de pagamento)
+const ASAAS = {
+  key: (process.env.ASAAS_API_KEY || '').trim(), hook: (process.env.ASAAS_WEBHOOK_TOKEN || '').trim(), cpf: String(process.env.ASAAS_CPF || '').replace(/\D/g, ''),
+  api: (process.env.ASAAS_API_BASE || 'https://api.asaas.com/v3').replace(/\/+$/, '')
+};
+const escolheProv = (nome) => {
+  const v = String(process.env[nome] || '').trim().toLowerCase();
+  if (v === 'asaas' && ASAAS.key) return 'asaas';
+  if (v === 'mp' && SALE.token) return 'mp';
+  if (v) console.warn('[vendas] ' + nome + '=' + v + ' ignorado: falta a chave desse provedor no .env');
+  return SALE.token ? 'mp' : ASAAS.key ? 'asaas' : '';
+};
+SALE.pixProv = escolheProv('PIX_PROVIDER'); SALE.cardProv = escolheProv('CARD_PROVIDER');
+if (SALE.cardProv !== 'mp') SALE.pub = '';   // formulário de cartão dentro da página só existe no Mercado Pago
+SALE.on = !!((SALE.token || ASAAS.key) && SALE.pixProv && /^https?:\/\//.test(SALE.url) && SALE.planos.length);
 S.pedidos ||= [];
 
 async function mp(method, p, body, extra) {
@@ -936,6 +950,39 @@ async function mp(method, p, body, extra) {
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error('MercadoPago ' + r.status + ': ' + (d.message || d.error || 'erro'));
   return d;
+}
+
+async function asaas(method, p, body) {
+  const r = await fetch(ASAAS.api + p, {
+    method, headers: { access_token: ASAAS.key, 'Content-Type': 'application/json', 'User-Agent': 'painel-vendas' },
+    body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(15000)
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error('Asaas ' + r.status + ': ' + ((d.errors && d.errors[0] && d.errors[0].description) || d.message || 'erro'));
+  return d;
+}
+// Asaas → mesmo formato do Mercado Pago, para usar o mesmo caminho de entrega
+const ASAAS_OK = new Set(['RECEIVED', 'CONFIRMED', 'RECEIVED_IN_CASH']);
+const ASAAS_VOLTA = new Set(['REFUNDED', 'REFUND_REQUESTED', 'REFUND_IN_PROGRESS']);
+const asaasPay = p => ({
+  id: p.id, external_reference: p.externalReference || '', currency_id: 'BRL', transaction_amount: Number(p.value),
+  status: ASAAS_OK.has(p.status) ? 'approved' : ASAAS_VOLTA.has(p.status) ? 'refunded' : /^CHARGEBACK/.test(p.status || '') ? 'charged_back' : 'pending'
+});
+// Um cliente único no Asaas serve para todos os pedidos (o Asaas exige um cliente em toda cobrança)
+async function asaasCliente() {
+  S.asaas ||= {};
+  if (S.asaas.cliente) return S.asaas.cliente;
+  const c = await asaas('POST', '/customers', { name: 'Clientes do painel', ...(ASAAS.cpf ? { cpfCnpj: ASAAS.cpf } : {}), notificationDisabled: true });
+  S.asaas.cliente = c.id; save(); return c.id;
+}
+async function asaasCobra(id, plano, extra, tipo) {
+  const dia = new Date(Date.now() - 3 * 3600e3 + (tipo === 'PIX' ? 0 : 2 * DIA)).toISOString().slice(0, 10);
+  const body = {
+    customer: await asaasCliente(), billingType: tipo, value: plano.preco, dueDate: dia, externalReference: id,
+    description: ((extra.renovacao ? 'Renovação ' : 'Acesso ') + plano.nome + ' · ' + plano.dias + ' dias').slice(0, 500)
+  };
+  try { return await asaas('POST', '/payments', body); }
+  catch (e) { if (/customer|cliente/i.test(e.message) && S.asaas) { delete S.asaas.cliente; body.customer = await asaasCliente(); return asaas('POST', '/payments', body); } throw e; }
 }
 
 // Cria a conta paga (só chamada com pagamento aprovado e valor conferido)
@@ -1004,6 +1051,12 @@ async function aplicaPagamento(pay) {
 }
 // Plano B: se o webhook atrasar/falhar, consulta o Mercado Pago direto pelo pedido
 async function reconcilia(o) {
+  if (o.prov === 'asaas') {
+    const r = await asaas('GET', '/payments?externalReference=' + o.id);
+    const ok = (r.data || []).find(p => ASAAS_OK.has(p.status));
+    if (ok) await aplicaPagamento(asaasPay(ok));
+    return;
+  }
   const r = await mp('GET', '/v1/payments/search?sort=date_created&criteria=desc&external_reference=' + o.id);
   const ok = (r.results || []).find(p => p.status === 'approved');
   if (ok) await aplicaPagamento(ok);
@@ -1021,6 +1074,15 @@ async function criaPedido(body, extra = {}) {
     if (!plano) throw fail('Plano inválido.');
     if (S.pedidos.filter(o => o.status === 'pendente').length > 500) throw fail('Muitos pedidos em aberto. Tente mais tarde.');
     const id = crypto.randomBytes(12).toString('hex'), volta = SALE.url + (extra.renovacao ? '/cliente/' : '/teste') + '?pedido=' + id;
+    const ped = (x) => ({ id, plano: { nome: plano.nome, dias: plano.dias, preco: plano.preco, limite: plano.limite }, status: 'pendente', criado: Date.now(), ...extra, ...x });
+    if (String(body.metodo) === 'pix' && SALE.pixProv === 'asaas') {
+      const ate = Date.now() + 30 * 60e3, pay = await asaasCobra(id, plano, extra, 'PIX');
+      const q = await asaas('GET', '/payments/' + encodeURIComponent(pay.id) + '/pixQrCode');
+      if (!q.payload) throw new Error('Asaas não devolveu o código Pix');
+      const pix = { codigo: q.payload, qr: q.encodedImage || '', ate };
+      S.pedidos.push(ped({ metodo: 'pix', prov: 'asaas', pixId: String(pay.id), pix })); save();
+      return { id, pix };
+    }
     if (String(body.metodo) === 'pix') {
       // Pix direto na página: QR Code + "copia e cola" (Mercado Pago /v1/payments)
       const ate = Date.now() + 30 * 60e3, exp = new Date(ate - 3 * 3600e3).toISOString().replace('Z', '-03:00');
@@ -1031,7 +1093,7 @@ async function criaPedido(body, extra = {}) {
       }, { 'X-Idempotency-Key': id });
       const td = (pay.point_of_interaction && pay.point_of_interaction.transaction_data) || {};
       if (!td.qr_code) throw new Error('MercadoPago não devolveu o código Pix');
-      S.pedidos.push({ id, plano: { nome: plano.nome, dias: plano.dias, preco: plano.preco, limite: plano.limite }, status: 'pendente', criado: Date.now(), ...extra, metodo: 'pix', pixId: String(pay.id), pix: { codigo: td.qr_code, qr: td.qr_code_base64 || '', ate } });
+      S.pedidos.push({ id, plano: { nome: plano.nome, dias: plano.dias, preco: plano.preco, limite: plano.limite }, status: 'pendente', criado: Date.now(), ...extra, metodo: 'pix', prov: 'mp', pixId: String(pay.id), pix: { codigo: td.qr_code, qr: td.qr_code_base64 || '', ate } });
       save();
       return { id, pix: { codigo: td.qr_code, qr: td.qr_code_base64 || '', ate } };
     }
@@ -1040,6 +1102,13 @@ async function criaPedido(body, extra = {}) {
       S.pedidos.push({ id, plano: { nome: plano.nome, dias: plano.dias, preco: plano.preco, limite: plano.limite }, status: 'pendente', criado: Date.now(), ...extra, metodo: 'cartao', tent: 0 });
       save();
       return { id, cartao: { key: SALE.pub, valor: plano.preco, parcelas: SALE.parcelas } };
+    }
+    if (SALE.cardProv === 'asaas') {
+      // Link de pagamento do Asaas (cartão de crédito/débito ou boleto na página deles)
+      const pay = await asaasCobra(id, plano, extra, 'UNDEFINED');
+      if (!pay.invoiceUrl) throw new Error('Asaas não devolveu o link de pagamento');
+      S.pedidos.push(ped({ prov: 'asaas', pref: String(pay.id), url: pay.invoiceUrl })); save();
+      return { id, url: pay.invoiceUrl };
     }
     const r = await mp('POST', '/checkout/preferences', {
       items: [{ id: plano.id, title: ((extra.renovacao ? 'Renovação ' : 'Acesso ') + plano.nome + ' · ' + plano.dias + ' dias').slice(0, 250), quantity: 1, unit_price: plano.preco, currency_id: 'BRL' }],
@@ -1125,15 +1194,26 @@ if (SALE.on) {
     } catch (e) { console.error('[MP] webhook:', e.message); res.sendStatus(500); }
   });
 
+  if (ASAAS.key) app.post('/api/asaas/webhook', rateLimit({ windowMs: 60e3, max: 120, standardHeaders: false, legacyHeaders: false }), async (req, res) => {
+    try {
+      if (!ASAAS.hook || !eq(String(req.get('asaas-access-token') || ''), ASAAS.hook)) { console.warn('[Asaas] webhook recusado (confira ASAAS_WEBHOOK_TOKEN)'); return res.sendStatus(401); }
+      const b = req.body || {}, pid = String((b.payment && b.payment.id) || '');
+      if (!/^pay_[A-Za-z0-9]{4,40}$/.test(pid)) return res.sendStatus(200);
+      await aplicaPagamento(asaasPay(await asaas('GET', '/payments/' + pid)));   // confere no Asaas, não confia no corpo recebido
+      res.sendStatus(200);
+    } catch (e) { console.error('[Asaas] webhook:', e.message); res.sendStatus(500); }
+  });
+
   setInterval(() => {
     const now = Date.now(), n = S.pedidos.length; let ch = false;
     for (const o of S.pedidos) if (o.senha && o.pagoEm && now - o.pagoEm > DIA) { delete o.senha; ch = true; }
     S.pedidos = S.pedidos.filter(o => !(o.status === 'pendente' && now - o.criado > 3 * DIA));
     if (ch || n !== S.pedidos.length) save();
   }, 10 * 60e3).unref();
-  console.log('Vendas online (Mercado Pago) ativas · ' + SALE.planos.length + ' plano(s) · webhook em ' + SALE.url + '/api/mp/webhook');
-} else if (process.env.MP_ACCESS_TOKEN || process.env.PLANOS) {
-  console.warn('[MP] vendas desativadas: confira MP_ACCESS_TOKEN, PUBLIC_URL e PLANOS no .env');
+  console.log('Vendas online ativas · Pix: ' + SALE.pixProv + ' · cartão: ' + SALE.cardProv + ' · ' + SALE.planos.length + ' plano(s)' + (SALE.token ? ' · webhook MP ' + SALE.url + '/api/mp/webhook' : '') + (ASAAS.key ? ' · webhook Asaas ' + SALE.url + '/api/asaas/webhook' : ''));
+  if (ASAAS.key && !ASAAS.hook) console.warn('[Asaas] defina ASAAS_WEBHOOK_TOKEN: sem ele o webhook é recusado e a liberação só acontece pela consulta automática');
+} else if (process.env.MP_ACCESS_TOKEN || process.env.ASAAS_API_KEY || process.env.PLANOS) {
+  console.warn('[vendas] desativadas: confira MP_ACCESS_TOKEN ou ASAAS_API_KEY, PUBLIC_URL e PLANOS no .env');
 }
 
 // ===== Área do cliente: /cliente (entra com o usuário e a senha do próprio acesso) =====
@@ -1228,6 +1308,11 @@ if (CLI.on) {
 
   app.get('/api/cliente/senha', lim(30), cli, run(async req => ({ senha: lerSenha(req.cu) })));
 
+  // plano da última compra paga desta conta (some se o pagamento foi estornado)
+  const ultimoPlano = (u) => {
+    const l = (S.pedidos || []).filter(p => p.usuario === u && p.status === 'pago' && p.plano).sort((x, y) => (y.pagoEm || 0) - (x.pagoEm || 0))[0];
+    return l ? String(l.plano.nome) : null;
+  };
   app.get('/api/cliente/me', lim(60), cli, run(async req => {
     const u = req.cu, su = sysUsers().find(x => x.usuario === u);
     if (!su) throw fail('Conta não encontrada.');
@@ -1237,7 +1322,7 @@ if (CLI.on) {
     const dias = expira ? Math.round((Date.parse(expira + 'T00:00:00Z') - Date.parse(hoje + 'T00:00:00Z')) / DIA) : null;
     return {
       usuario: u, expira, dias, status, limite: meta.blocked ? (meta.prevLimite || 1) : (readLimits().get(u) || 1),
-      teste: S.tst.some(t => t.u === u), xray: XR.on, ...xrayInfo(u), host: T.host || '', porta: T.sshPort,
+      teste: S.tst.some(t => t.u === u), plano: ultimoPlano(u), xray: XR.on, ...xrayInfo(u), host: T.host || '', porta: T.sshPort,
       vendas: SALE.on, planos: SALE.on ? SALE.planos.map(({ id, nome, dias, preco, limite, destaque }) => ({ id, nome, dias, preco, limite, destaque })) : []
     };
   }));
