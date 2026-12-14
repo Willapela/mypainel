@@ -133,16 +133,19 @@ async function gerarUuid() {
 
 /* ---------- pagamentos ---------- */
 async function loadHist() {
-  if (hist) return;
-  const { r, d } = await api('/api/cliente/pedidos'); if (!r.ok) return; hist = d.pedidos || [];
+  const { r, d } = await api('/api/cliente/pedidos', { cache: 'no-store' });
   const body = $('#histB'); body.replaceChildren();
+  if (!r.ok) { hist = null; $('#histT').hidden = true; $('#histEmpty').hidden = false; $('#histEmpty').querySelector('p').textContent = 'Não foi possível carregar o histórico'; toast(d.error || 'Não foi possível carregar o histórico.', true); return; }
+  hist = d.pedidos || [];
+  $('#histEmpty').querySelector('p').textContent = 'Nenhum pagamento ainda';
   $('#histEmpty').hidden = hist.length > 0; $('#histT').hidden = !hist.length;
+  const ROT = { pago: ['ok', 'Pago'], estornado: ['bad', 'Estornado'], pendente: ['warn', 'Aguardando'], divergente: ['warn', 'Em análise'] };
   hist.forEach(p => {
     const tr = document.createElement('tr'), td = () => document.createElement('td');
-    const a = td(), b = document.createElement('b'); b.textContent = 'Plano ' + p.plano; const s = document.createElement('small'); s.textContent = '#' + p.id + (p.renovacao === false ? ' • primeira compra' : ''); a.append(b, s);
+    const a = td(), b = document.createElement('b'); b.textContent = 'Plano ' + p.plano; const s = document.createElement('small'); s.textContent = '#' + p.id + (p.renovacao === false ? ' • primeira compra' : ' • renovação'); a.append(b, s);
     const q = td(); q.textContent = p.quando ? new Date(p.quando).toLocaleDateString('pt-BR') : '—';
     const mt = td(); mt.textContent = p.metodo; const v = td(); v.className = 'strong tab-n'; v.textContent = brl(p.preco);
-    const st = td(), bg = document.createElement('span'); bg.className = 'badge ' + (p.status === 'pago' ? 'ok' : 'bad'); bg.textContent = p.status === 'pago' ? 'Pago' : 'Estornado'; st.append(bg);
+    const st = td(), bg = document.createElement('span'), rt = ROT[p.status] || ['warn', p.status]; bg.className = 'badge ' + rt[0]; bg.textContent = rt[1]; st.append(bg);
     tr.append(a, q, mt, v, st); body.append(tr);
   });
 }
@@ -204,7 +207,7 @@ function paidView(d) {
   clearInterval(poll); clearInterval(pixTimer); ss.set('pd', ''); if ($('#mRenew').hidden) openModal('#mRenew');
   $('#okT').textContent = d.renovacao ? 'Renovação confirmada!' : 'Pagamento aprovado!';
   $('#okP').textContent = 'Plano ' + d.plano + ' • +' + plural(d.dias, 'dia', 'dias');
-  $('#okU').textContent = d.usuario; $('#okD').textContent = fmtDate(d.expira); rnStep('Ok'); hist = null;
+  $('#okU').textContent = d.usuario; $('#okD').textContent = fmtDate(d.expira); rnStep('Ok'); hist = null; if (tab === 'payments') loadHist();
 }
 function badView(t, p) { clearInterval(poll); clearInterval(pixTimer); if ($('#mRenew').hidden) openModal('#mRenew'); $('#badT').textContent = t; $('#badP').textContent = p; const w = $('#badWa'); w.hidden = !cfg.whatsapp; if (cfg.whatsapp) w.href = wa('pedido ' + ss.get('pd')); rnStep('Bad'); }
 async function checa(id, first) {
@@ -242,19 +245,16 @@ async function trocaSenha(ev) {
 
 /* guia */
 const GUIA = {
-  android: ['Baixe e instale o aplicativo de conexão (botão abaixo ou peça o link ao suporte).', 'Abra o aplicativo e crie ou importe uma configuração nova.', 'Preencha usuário, senha, servidor e porta da aba Credenciais.', 'Salve e toque em conectar. Se pedir permissão de VPN, aceite.'],
-  ios: ['Instale o aplicativo de conexão indicado pelo suporte na App Store.', 'Abra o aplicativo e adicione uma nova conexão.', 'Preencha usuário, senha, servidor e porta da aba Credenciais.', 'Ative a conexão e permita a configuração de VPN quando o iPhone pedir.'],
-  pc: ['Baixe o cliente de conexão indicado pelo suporte e instale.', 'Abra o programa e crie uma nova conexão.', 'Preencha usuário, senha, servidor e porta da aba Credenciais.', 'Conecte e confira se o seu IP mudou.']
+  android: ['Baixe e instale o aplicativo de conexão (botão abaixo ou peça o link ao suporte).', 'Abra o aplicativo e crie ou importe uma configuração nova.', 'Preencha usuário, senha, servidor e porta da aba Credenciais.', 'Salve e toque em conectar. Se pedir permissão de VPN, aceite.']
 };
 function guide(k) {
-  $$('[data-gd]').forEach(b => b.setAttribute('aria-selected', b.dataset.gd === k));
   const ol = document.createElement('ol'); GUIA[k].forEach(t => { const li = document.createElement('li'); li.textContent = t; ol.append(li); });
   const body = $('#gdBody'); body.replaceChildren(ol);
   const ex = (u, t, ic) => { const a = document.createElement('a'); a.className = 'btn pill block'; a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.innerHTML = svg(ic); a.append(t); body.append(a); };
   if (cfg.appUrl) ex(cfg.appUrl, cfg.appLabel || 'Baixar aplicativo', 'download');
   if (cfg.whatsapp) ex(wa('preciso de ajuda para instalar'), 'Falar com o suporte', 'message-circle');
 }
-function openGuide() { const ua = navigator.userAgent; guide(/iPhone|iPad|iPod/.test(ua) ? 'ios' : /Android/.test(ua) ? 'android' : 'pc'); openModal('#mGuide'); }
+function openGuide() { guide('android'); openModal('#mGuide'); }
 
 /* ---------- avisos de vencimento (push) ---------- */
 const PUSH_OK = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
@@ -303,7 +303,6 @@ async function pushToggle() {
     else if (t.dataset.act === 'renew') openRenew(); else if (t.dataset.act === 'pass') openPass(); else if (t.dataset.act === 'guide') openGuide();
     else if (t.hasAttribute('data-close')) (t.closest('#mRenew') ? closeRenew() : closeModals());
     else if (t.dataset.eye) { const i = $('#' + t.dataset.eye), on = i.type === 'password'; i.type = on ? 'text' : 'password'; t.firstChild.firstChild.setAttribute('href', on ? '#i-eye-off' : '#i-eye'); }
-    else if (t.dataset.gd) guide(t.dataset.gd);
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$$('.modal').every(m => m.hidden)) $('#mRenew').hidden ? closeModals() : closeRenew(); });
   $('#fLogin').addEventListener('submit', entrar); $('#fPass').addEventListener('submit', trocaSenha);
