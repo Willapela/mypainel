@@ -1,7 +1,7 @@
 require('dotenv').config();
 const express = require('express'), session = require('express-session'), helmet = require('helmet');
 const rateLimit = require('express-rate-limit'), bcrypt = require('bcryptjs'), crypto = require('crypto');
-const { execFile } = require('child_process'), fs = require('fs'), path = require('path'), os = require('os');
+const { execFile } = require('child_process'), fs = require('fs'), path = require('path'), os = require('os'), https = require('https');
 
 const { USERS_FILE = '/root/usuarios.db', PANEL_DB = path.join(__dirname, 'data', 'painel.json'), MIN_UID = '1000', ADMIN_USER, ADMIN_HASH, SESSION_SECRET, PORT = 3100, HOST = '127.0.0.1' } = process.env;
 if (!ADMIN_USER || !ADMIN_HASH || !SESSION_SECRET || SESSION_SECRET.length < 24) { console.error('Configure o .env corretamente (veja .env.example).'); process.exit(1); }
@@ -1232,28 +1232,92 @@ if (PUSH.on) {
   if (!S.push.vapid) { S.push.vapid = WP.generateVAPIDKeys(); save(); }
   try { WP.setVapidDetails(PUSH.contato, S.push.vapid.publicKey, S.push.vapid.privateKey); } catch (e) { console.error('push desativado:', e.message); PUSH.on = false; }
 }
+// ===== Avisos pelo app Android (Firebase Cloud Messaging) =====
+// Credenciais: coloque o JSON da conta de serviço (Firebase > Configurações do projeto >
+// Contas de serviço > Gerar nova chave privada) em FCM_SERVICE_ACCOUNT (conteúdo inteiro do
+// JSON numa variável de ambiente) ou aponte FCM_SERVICE_ACCOUNT_FILE para o caminho do arquivo.
+const FCM = { on: false, sa: null, token: null, tokenExp: 0 };
+try {
+  const raw = process.env.FCM_SERVICE_ACCOUNT || (process.env.FCM_SERVICE_ACCOUNT_FILE && fs.readFileSync(process.env.FCM_SERVICE_ACCOUNT_FILE, 'utf8'));
+  if (raw) { FCM.sa = JSON.parse(raw); if (!FCM.sa.client_email || !FCM.sa.private_key || !FCM.sa.project_id) throw new Error('JSON incompleto'); FCM.on = true; }
+} catch (e) { console.error('FCM (app Android) desativado:', e.message); }
+if (FCM.on) { S.fcm = S.fcm || {}; S.fcm.tokens = S.fcm.tokens || {}; }
+
+function httpJSON(url, method, headers, bodyStr) {
+  return new Promise((resolve, reject) => {
+    const u = new URL(url);
+    const req = https.request({ hostname: u.hostname, path: u.pathname + u.search, method, headers, timeout: 10000 }, res => {
+      let data = ''; res.on('data', c => data += c);
+      res.on('end', () => { let d = {}; try { d = JSON.parse(data); } catch { } resolve({ status: res.statusCode, data: d }); });
+    });
+    req.on('timeout', () => req.destroy(new Error('tempo esgotado')));
+    req.on('error', reject);
+    if (bodyStr) req.write(bodyStr);
+    req.end();
+  });
+}
+async function fcmAccessToken() {
+  if (FCM.token && Date.now() < FCM.tokenExp - 60e3) return FCM.token;
+  const now = Math.floor(Date.now() / 1000);
+  const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const unsigned = b64({ alg: 'RS256', typ: 'JWT' }) + '.' + b64({
+    iss: FCM.sa.client_email, scope: 'https://www.googleapis.com/auth/firebase.messaging',
+    aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600
+  });
+  const sign = crypto.createSign('RSA-SHA256'); sign.update(unsigned); sign.end();
+  const jwt = unsigned + '.' + sign.sign(FCM.sa.private_key).toString('base64url');
+  const body = 'grant_type=' + encodeURIComponent('urn:ietf:params:oauth:grant-type:jwt-bearer') + '&assertion=' + encodeURIComponent(jwt);
+  const { status, data } = await httpJSON('https://oauth2.googleapis.com/token', 'POST', { 'Content-Type': 'application/x-www-form-urlencoded', 'Content-Length': Buffer.byteLength(body) }, body);
+  if (status !== 200 || !data.access_token) throw new Error('FCM auth: ' + (data.error_description || data.error || status));
+  FCM.token = data.access_token; FCM.tokenExp = Date.now() + (data.expires_in || 3500) * 1000;
+  return FCM.token;
+}
+async function fcmSend(deviceToken, payload) {
+  const access = await fcmAccessToken();
+  const body = JSON.stringify({ message: { token: deviceToken, data: { title: String(payload.title || ''), body: String(payload.body || ''), url: String(payload.url || '/cliente/') }, android: { priority: 'high' } } });
+  const { status, data } = await httpJSON('https://fcm.googleapis.com/v1/projects/' + FCM.sa.project_id + '/messages:send', 'POST', { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body), Authorization: 'Bearer ' + access }, body);
+  if (status >= 200 && status < 300) return true;
+  const e = new Error('FCM: ' + (data.error && data.error.message || status)); e.code = data.error && data.error.status; throw e;
+}
+
 async function pushTo(u, payload) {
-  const list = ((S.push.subs[u]) || []).slice(); let ok = 0, mudou = false;
-  for (const s of list) {
-    try { await WP.sendNotification(s, JSON.stringify(payload), { TTL: 86400 }); ok++; }
-    catch (e) {
-      if (e.statusCode === 404 || e.statusCode === 410) { S.push.subs[u] = (S.push.subs[u] || []).filter(x => x.endpoint !== s.endpoint); mudou = true; }
-      else console.error('push:', e.statusCode || e.message);
+  let ok = 0;
+  if (PUSH.on) {
+    const list = ((S.push.subs[u]) || []).slice(); let mudou = false;
+    for (const s of list) {
+      try { await WP.sendNotification(s, JSON.stringify(payload), { TTL: 86400 }); ok++; }
+      catch (e) {
+        if (e.statusCode === 404 || e.statusCode === 410) { S.push.subs[u] = (S.push.subs[u] || []).filter(x => x.endpoint !== s.endpoint); mudou = true; }
+        else console.error('push:', e.statusCode || e.message);
+      }
     }
+    if (S.push.subs[u] && !S.push.subs[u].length) delete S.push.subs[u];
+    if (mudou) save();
   }
-  if (S.push.subs[u] && !S.push.subs[u].length) delete S.push.subs[u];
-  if (mudou) save();
+  if (FCM.on) {
+    const list = ((S.fcm.tokens[u]) || []).slice(); let mudou = false;
+    for (const t of list) {
+      try { await fcmSend(t.token, payload); ok++; }
+      catch (e) {
+        if (e.code === 'UNREGISTERED' || e.code === 'NOT_FOUND' || e.code === 'INVALID_ARGUMENT') { S.fcm.tokens[u] = (S.fcm.tokens[u] || []).filter(x => x.token !== t.token); mudou = true; }
+        else console.error('fcm:', e.message);
+      }
+    }
+    if (S.fcm.tokens[u] && !S.fcm.tokens[u].length) delete S.fcm.tokens[u];
+    if (mudou) save();
+  }
   return ok;
 }
 const pushTexto = d => d <= 0 ? ['Seu acesso vence hoje', 'Renove agora para não ficar sem conexão.'] : d === 1 ? ['Seu acesso vence amanhã', 'Falta 1 dia. Renove com Pix ou cartão e continue conectado.'] : ['Seu acesso vence em ' + d + ' dias', 'Renove com Pix ou cartão e os dias são somados à sua validade.'];
 async function avisaVencimentos() {
-  if (!PUSH.on) return;
+  if (!PUSH.on && !FCM.on) return;
   const agora = new Date(Date.now() + PUSH.tz * 3600e3), hora = agora.getUTCHours(), hoje = agora.toISOString().slice(0, 10);
   if (hora < PUSH.de || hora >= PUSH.ate) return;
   const users = new Map(sysUsers().map(x => [x.usuario, x]));
-  for (const u of Object.keys(S.push.subs)) {
+  const destinos = new Set([...Object.keys(S.push.subs || {}), ...Object.keys((FCM.on && S.fcm.tokens) || {})]);
+  for (const u of destinos) {
     const su = users.get(u);
-    if (!su) { delete S.push.subs[u]; delete S.push.sent[u]; save(); continue; }
+    if (!su) { delete S.push.subs[u]; delete S.push.sent[u]; if (FCM.on) delete S.fcm.tokens[u]; save(); continue; }
     if ((S.meta[u] || {}).blocked || S.tst.some(t => t.u === u) || !su.expira) continue;
     const dias = Math.round((Date.parse(su.expira + 'T00:00:00Z') - Date.parse(hoje + 'T00:00:00Z')) / DIA);
     if (!PUSH.dias.includes(dias)) continue;
@@ -1262,7 +1326,7 @@ async function avisaVencimentos() {
     if (await pushTo(u, { title, body, url: '/cliente/' })) { S.push.sent[u] = key; save(); }
   }
 }
-if (PUSH.on) { setTimeout(() => avisaVencimentos().catch(e => console.error('avisos:', e.message)), 20e3).unref(); setInterval(() => avisaVencimentos().catch(e => console.error('avisos:', e.message)), 30 * 60e3).unref(); }
+if (PUSH.on || FCM.on) { setTimeout(() => avisaVencimentos().catch(e => console.error('avisos:', e.message)), 20e3).unref(); setInterval(() => avisaVencimentos().catch(e => console.error('avisos:', e.message)), 30 * 60e3).unref(); }
 
 const CLI = { on: process.env.CLIENTE_AREA !== '0', sess: new Map(), falhas: new Map() };
 if (CLI.on) {
@@ -1281,6 +1345,7 @@ if (CLI.on) {
     if (h[0] !== '$') return false;
     try { const out = await sys('perl', ['-e', 'my $p=<STDIN>; chomp $p; print crypt($p,$ARGV[0]);', h], senha + '\n', 8000); return !!real && eq(out, h); } catch { return false; }
   }
+  const res_nocache = req => req.res.set('Cache-Control', 'no-store');
   const cli = (req, res, next) => {
     const t = String(req.get('x-cliente') || ''), x = CLI.sess.get(t);
     if (!x || x.exp < Date.now()) { CLI.sess.delete(t); return res.status(401).json({ error: 'Sessão expirada. Entre de novo.' }); }
@@ -1311,8 +1376,17 @@ if (CLI.on) {
   // plano da última compra paga desta conta (some se o pagamento foi estornado)
   const ultimoPlano = (u) => {
     const l = (S.pedidos || []).filter(p => p.usuario === u && p.status === 'pago' && p.plano).sort((x, y) => (y.pagoEm || 0) - (x.pagoEm || 0))[0];
-    return l ? String(l.plano.nome) : null;
+    return l ? { nome: String(l.plano.nome), dias: l.plano.dias, preco: l.plano.preco, pagoEm: l.pagoEm || 0 } : null;
   };
+  // conexões SSH abertas agora por usuário (cache curto para não rodar ps a cada tela)
+  let conCache = { t: 0, n: {} };
+  const conexoes = () => new Promise(ok => {
+    if (Date.now() - conCache.t < 5000) return ok(conCache.n);
+    execFile('ps', ['-eo', 'args=', '--no-headers'], { maxBuffer: 4e6 }, (err, out) => {
+      const n = {}; if (!err) for (const l of out.split('\n')) { const m = /^sshd: ([\w.@-]+) \[priv\]\s*$/.exec(l.trim()); if (m) n[m[1]] = (n[m[1]] || 0) + 1; }
+      conCache = { t: Date.now(), n }; ok(n);
+    });
+  });
   app.get('/api/cliente/me', lim(60), cli, run(async req => {
     const u = req.cu, su = sysUsers().find(x => x.usuario === u);
     if (!su) throw fail('Conta não encontrada.');
@@ -1322,9 +1396,31 @@ if (CLI.on) {
     const dias = expira ? Math.round((Date.parse(expira + 'T00:00:00Z') - Date.parse(hoje + 'T00:00:00Z')) / DIA) : null;
     return {
       usuario: u, expira, dias, status, limite: meta.blocked ? (meta.prevLimite || 1) : (readLimits().get(u) || 1),
-      teste: S.tst.some(t => t.u === u), plano: ultimoPlano(u), xray: XR.on, ...xrayInfo(u), host: T.host || '', porta: T.sshPort,
+      teste: S.tst.some(t => t.u === u), plano: (ultimoPlano(u) || {}).nome || null, planoInfo: ultimoPlano(u), ativas: (await conexoes())[u] || 0, xray: XR.on, ...xrayInfo(u), host: T.host || '', porta: T.sshPort,
       vendas: SALE.on, planos: SALE.on ? SALE.planos.map(({ id, nome, dias, preco, limite, destaque }) => ({ id, nome, dias, preco, limite, destaque })) : []
     };
+  }));
+  // histórico de compras desta conta (pagas e estornadas)
+  app.get('/api/cliente/pedidos', lim(30), cli, run(async req => {
+    res_nocache(req);
+    return {
+      pedidos: (S.pedidos || []).filter(p => (p.usuario === req.cu || p.renovacao === req.cu) && ['pago', 'estornado', 'pendente', 'divergente'].includes(p.status) && p.plano)
+        .sort((x, y) => (y.pagoEm || y.criado || 0) - (x.pagoEm || x.criado || 0)).slice(0, 30)
+        .map(p => ({ id: String(p.id).slice(0, 8).toUpperCase(), plano: String(p.plano.nome), dias: p.plano.dias, preco: p.plano.preco, metodo: p.metodo === 'pix' ? 'Pix' : 'Cartão', quando: p.pagoEm || p.criado || 0, status: p.status, renovacao: !!p.renovacao }))
+    };
+  }));
+  // o cliente troca a própria senha (confirma a senha atual antes)
+  app.post('/api/cliente/trocar-senha', lim(8, 10 * 60e3, 'Muitas tentativas. Aguarde alguns minutos.'), cli, run(async req => {
+    const u = req.cu, atual = String((req.body || {}).atual || ''), nova = String((req.body || {}).nova || '');
+    if (!okNome(u)) throw fail('Conta inválida.');
+    if (nova.length < 4 || nova.length > 64 || /[\r\n\0]/.test(nova)) throw fail('A nova senha precisa ter de 4 a 64 caracteres.');
+    if (!atual || atual.length > 64 || !(await senhaConfere(u, atual))) throw fail('A senha atual não confere.');
+    if (nova === atual) throw fail('A nova senha precisa ser diferente da atual.');
+    await sys('chpasswd', [], `${u}:${nova}\n`);
+    guardaSenha(u, nova);
+    dcUpsertUser({ usuario: u, senha: nova, limite: readLimits().get(u) || 1, expira: (sysUsers().find(x => x.usuario === u) || {}).expira || '' }).catch(e => console.warn('[DragonCore]', e.message));
+    xrayKick(1500);
+    return { ok: true };
   }));
   app.post('/api/cliente/uuid', lim(10), cli, run(async req => {
     if (!XR.on) throw fail('V2Ray não está ativo neste servidor.');
@@ -1350,6 +1446,24 @@ if (CLI.on) {
   app.post('/api/cliente/push/unsub', lim(12), cli, run(async req => {
     const ep = String((req.body || {}).endpoint || ''), u = req.cu;
     if (S.push && S.push.subs[u]) { S.push.subs[u] = S.push.subs[u].filter(x => x.endpoint !== ep); if (!S.push.subs[u].length) delete S.push.subs[u]; save(); }
+    return { ok: true };
+  }));
+
+  // --- avisos de vencimento pelo app Android (token do Firebase Cloud Messaging) ---
+  app.post('/api/cliente/fcm/sub', lim(12), cli, run(async req => {
+    if (!FCM.on) throw fail('Avisos pelo app não estão ativos neste servidor.');
+    const t = String((req.body || {}).token || '');
+    if (!t || t.length < 20 || t.length > 400 || /[\s'"]/.test(t)) throw fail('Token inválido.');
+    const u = req.cu, antes = S.fcm.tokens[u] || [], novo = !antes.some(x => x.token === t);
+    const lista = antes.filter(x => x.token !== t);
+    lista.push({ token: t, criado: Date.now() });
+    S.fcm.tokens[u] = lista.slice(-5); delete S.push.sent[u]; save();
+    if (novo) fcmSend(t, { title: 'Avisos ativados', body: 'Você vai receber um aviso aqui no app quando seu acesso estiver perto de vencer.', url: '/cliente/' }).catch(() => {});
+    return { ok: true };
+  }));
+  app.post('/api/cliente/fcm/unsub', lim(12), cli, run(async req => {
+    const t = String((req.body || {}).token || ''), u = req.cu;
+    if (FCM.on && S.fcm.tokens[u]) { S.fcm.tokens[u] = S.fcm.tokens[u].filter(x => x.token !== t); if (!S.fcm.tokens[u].length) delete S.fcm.tokens[u]; save(); }
     return { ok: true };
   }));
   setInterval(() => { const n = Date.now(); for (const [k, v] of CLI.sess) if (v.exp < n) CLI.sess.delete(k); }, 10 * 60e3).unref();
