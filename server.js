@@ -699,6 +699,19 @@ app.post('/api/users/:name/reset-traffic', auth, csrf, run(async req => {
   return { ok: true };
 }));
 
+app.post('/api/users/:name/notificar', auth, csrf, run(async req => {
+  const u = req.params.name; mustOwn(req, u);
+  const titulo = String((req.body || {}).titulo || '').trim().slice(0, 80);
+  const corpo = String((req.body || {}).corpo || '').trim().slice(0, 200);
+  if (!titulo || !corpo) throw fail('Preencha o título e a mensagem.');
+  const temWeb = !!(S.push.subs && S.push.subs[u] && S.push.subs[u].length);
+  const temApp = !!(FCM.on && S.fcm && S.fcm.tokens && S.fcm.tokens[u] && S.fcm.tokens[u].length);
+  if (!temWeb && !temApp) throw fail('Esse cliente ainda não ativou os avisos (nem pelo navegador, nem pelo app).');
+  const ok = await pushTo(u, { title: titulo, body: corpo, url: '/cliente/' });
+  if (!ok) throw fail('Não foi possível entregar a notificação agora. Tente de novo em instantes.');
+  return { ok: true };
+}));
+
 const revBody = (b, isNew) => {
   const o = {};
   if (isNew) { o.nome = String(b.nome || ''); if (!/^[\w.-]{3,32}$/.test(o.nome)) throw fail('Nome: 3 a 32 caracteres (letras, números, ponto, hífen ou _).'); }
