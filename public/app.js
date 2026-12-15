@@ -376,10 +376,21 @@ function filtered() {
   };
   return rows.sort(by[S.sort]);
 }
+function sendNotice(r) {
+  openDialog('Notificar ' + r.usuario, [
+    { name: 'titulo', label: 'Título', placeholder: 'Ex: Seu acesso vence amanhã', value: '' },
+    { name: 'corpo', label: 'Mensagem', placeholder: 'Ex: Renove para não perder o acesso.', value: '' }
+  ], async b => {
+    await api('/api/users/' + encodeURIComponent(r.usuario) + '/notificar', 'POST', { titulo: b.titulo, corpo: b.corpo });
+    toast('Notificação enviada para ' + r.usuario);
+    return 'silent';
+  });
+}
 function userMenu(r) {
   const items = [
     { icon: 'edit', label: 'Editar usuário', fn: () => editUser(r) },
     { icon: 'calplus', label: 'Renovar +30 dias', fn: () => renew(r) },
+    { icon: 'bell', label: 'Enviar notificação', fn: () => sendNotice(r) },
     ...(S.xray ? [{ icon: 'shield', label: r.uuid ? 'UUID do V2Ray' : 'Gerar UUID do V2Ray', fn: () => showUuid(r) }] : []),
     '-',
     r.blocked ? { icon: 'play', label: 'Desbloquear', fn: () => unblockUser(r) } : { icon: 'pause', label: 'Bloquear acesso', fn: () => blockUser(r) },
