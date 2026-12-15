@@ -31,7 +31,7 @@ function showLogin(msg) { view('login'); loginErr(msg); $('#lbtn').disabled = fa
 function loginErr(m) { const e = $('#lerr'); e.hidden = !m; e.querySelector('span').textContent = m || ''; }
 function sair(expirou) {
   fetch('/api/cliente/logout', { method: 'POST', headers: { 'X-Cliente': token } }).catch(() => { });
-  token = ''; me = null; senhaCache = null; hist = null; ss.set('tk', ''); ss.set('pd', ''); clearInterval(poll); clearInterval(pixTimer);
+  token = ''; me = null; senhaCache = null; hist = null; fcmEnviado = null; ss.set('tk', ''); ss.set('pd', ''); clearInterval(poll); clearInterval(pixTimer);
   closeModals(); showLogin(expirou === true ? 'Sua sessão expirou. Entre de novo.' : '');
 }
 function goTab(n) {
@@ -62,8 +62,20 @@ async function ping() {
 async function carrega() {
   const { r, d } = await api('/api/cliente/me');
   if (!r.ok) { if (r.status !== 401) showLogin(d.error || 'Não foi possível carregar sua conta.'); return false; }
-  me = d; hist = null; renderConta(); view('conta'); goTab(tab); ping(); return true;
+  me = d; hist = null; renderConta(); view('conta'); goTab(tab); ping(); syncFcm(); return true;
 }
+
+/* ---------- avisos pelo app nativo (token do Firebase Cloud Messaging) ---------- */
+let fcmEnviado = null;
+async function syncFcm(t) {
+  try {
+    const tok = t || (window.AndroidApp && AndroidApp.fcmToken && AndroidApp.fcmToken());
+    if (!tok || !token || tok === fcmEnviado) return;
+    const { r } = await api('/api/cliente/fcm/sub', { method: 'POST', body: JSON.stringify({ token: tok }) });
+    if (r.ok) fcmEnviado = tok;
+  } catch { }
+}
+window.onFcmToken = t => syncFcm(t);
 function renderConta() {
   const m = me, venc = m.status === 'vencido' || (m.dias != null && m.dias < 0), breve = m.status === 'ativo' && m.dias != null && m.dias <= 3, bloq = m.status === 'bloqueado';
   $('#dUser').textContent = m.usuario; $('#dAv').textContent = String(m.usuario || 'A')[0];
