@@ -97,7 +97,7 @@ function renderConta() {
   g.append(tile('Usuário', 'user', m.usuario), tile('Senha', 'lock', '', senha), ...(m.host ? [tile('Servidor', 'server', m.host), tile('Porta', 'zap', String(m.porta))] : []));
   if (m.uuid) g.append(tile('UUID (V2Ray)', 'key-round', m.uuid, null, true));
   if (m.link) g.append(tile('Link de conexão', 'wifi', m.link, null, true));
-  $('#vScr').textContent = plural(m.limite, 'tela', 'telas');
+  $('#vScr').textContent = plural(m.limite, 'dispositivo', 'dispositivos');
   $('#vDots').replaceChildren(...Array.from({ length: Math.min(m.limite, 12) }, (_, i) => { const e = document.createElement('i'); if (i < at) e.className = 'on'; return e; }));
   $('#vUuid').hidden = !(m.xray && !m.uuid && m.status === 'ativo');
   pushRender();
