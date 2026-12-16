@@ -1369,7 +1369,7 @@ if (CLI.on) {
   };
   const lim = (max, ms = 60e3, msg = 'Muitas tentativas. Aguarde um instante.') => rateLimit({ windowMs: ms, max, standardHeaders: true, legacyHeaders: false, message: { error: msg } });
 
-  app.get('/api/cliente/config', (req, res) => res.json({ whatsapp: T.wa, msg: T.msg, appUrl: T.appUrl || null, appLabel: T.appLabel || 'Baixar aplicativo', teste: T.on, cartao: SALE.on && SALE.pub ? true : false }));
+  app.get('/api/cliente/config', (req, res) => res.json({ whatsapp: T.wa, msg: T.msg, appUrl: T.appUrl || null, appLabel: T.appLabel || 'Baixar aplicativo', clienteAppUrl: process.env.CLIENT_APP_DOWNLOAD_URL || null, clienteAppLabel: process.env.CLIENT_APP_DOWNLOAD_LABEL || 'App da área do cliente', teste: T.on, cartao: SALE.on && SALE.pub ? true : false }));
 
   app.post('/api/cliente/login', lim(12, 10 * 60e3, 'Muitas tentativas. Aguarde alguns minutos.'), run(async req => {
     const u = String((req.body || {}).usuario || '').trim().slice(0, 40), p = String((req.body || {}).senha || '');
