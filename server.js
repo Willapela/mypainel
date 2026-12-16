@@ -179,6 +179,9 @@ app.use(session({
   cookie: { httpOnly: true, sameSite: 'lax', secure: false, maxAge: 2 * 3600e3 }
 }));
 app.use(express.static(path.join(__dirname, 'public'), { setHeaders: r => r.setHeader('Cache-Control', 'no-cache') }));
+app.use('/downloads', express.static(path.join(__dirname, 'downloads'), {
+  setHeaders: r => r.setHeader('Cache-Control', 'public, max-age=3600')
+}));
 const auth = (req, res, next) => {
   const s = req.session;
   if (s.role === 'rev' && !S.revs.some(r => r.id === s.revId && r.ativo)) s.role = null;
