@@ -103,6 +103,7 @@ function renderConta() {
   const at = m.ativas || 0; $('#qCon').textContent = at + ' de ' + m.limite + (m.limite === 1 ? ' conexão' : ' conexões');
   const qb = $('#qBadge'); const cheio = at >= m.limite; qb.className = 'badge soft ' + (cheio ? 'warn' : 'ok'); qb.textContent = cheio ? 'No limite' : 'Liberado';
   const app = $('#aApp'); if (cfg.appUrl) { app.href = cfg.appUrl; $('#aAppT').textContent = cfg.appLabel || 'Baixar aplicativo'; app.hidden = false; } else app.hidden = true;
+  const appC = $('#aAppCliente'); if (cfg.clienteAppUrl) { appC.href = cfg.clienteAppUrl; $('#aAppClienteT').textContent = cfg.clienteAppLabel || 'App da área do cliente'; appC.hidden = false; } else appC.hidden = true;
 
   // cofre
   const g = $('#vaultGrid'); g.replaceChildren();
