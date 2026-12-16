@@ -2,7 +2,8 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 let cfg = {}, token = '', me = null, poll = null, pixTimer = null, pixCode = '', senhaCache = null, sel = null, hist = null, tab = 'overview';
 const brl = v => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
 const fmtDate = iso => { const m = String(iso || '').match(/^(\d{4})-(\d\d)-(\d\d)/); return m ? m[3] + '/' + m[2] + '/' + m[1] : '—'; };
-const ss = { get(k) { try { return sessionStorage.getItem(k) || ''; } catch { return ''; } }, set(k, v) { try { v ? sessionStorage.setItem(k, v) : sessionStorage.removeItem(k); } catch { } } };
+const ssStore = (window.AndroidApp ? localStorage : sessionStorage); // no app nativo, mantém o login salvo entre aberturas
+const ss = { get(k) { try { return ssStore.getItem(k) || ''; } catch { return ''; } }, set(k, v) { try { v ? ssStore.setItem(k, v) : ssStore.removeItem(k); } catch { } } };
 const OK_ID = v => /^[0-9a-f]{24}$/.test(v);
 const wa = extra => cfg.whatsapp ? 'https://wa.me/' + cfg.whatsapp + '?text=' + encodeURIComponent('Olá! Preciso de ajuda com a minha conta' + (me ? ' (' + me.usuario + ')' : '') + (extra ? ' — ' + extra : '')) : '';
 const plural = (n, a, b) => n + ' ' + (n === 1 ? a : b);
