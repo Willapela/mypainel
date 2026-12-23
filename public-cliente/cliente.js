@@ -114,7 +114,7 @@ function renderConta() {
   $('#vScr').textContent = plural(m.limite, 'dispositivo', 'dispositivos');
   $('#vDots').replaceChildren(...Array.from({ length: Math.min(m.limite, 12) }, (_, i) => { const e = document.createElement('i'); if (i < at) e.className = 'on'; return e; }));
   $('#vUuid').hidden = !(m.xray && !m.uuid && m.status === 'ativo');
-  pushRender(); fillContato();
+  pushRender();
 }
 function tile(label, icon, value, secret, wide) {
   const t = document.createElement('div'); t.className = 'box tile' + (wide ? ' wide' : '');
@@ -221,23 +221,7 @@ function paidView(d) {
   clearInterval(poll); clearInterval(pixTimer); ss.set('pd', ''); if ($('#mRenew').hidden) openModal('#mRenew');
   $('#okT').textContent = d.renovacao ? 'Renovação confirmada!' : 'Pagamento aprovado!';
   $('#okP').textContent = 'Plano ' + d.plano + ' • +' + plural(d.dias, 'dia', 'dias');
-  nextSteps();
   $('#okU').textContent = d.usuario; $('#okD').textContent = fmtDate(d.expira); rnStep('Ok'); hist = null; if (tab === 'payments') loadHist();
-}
-function nextSteps() {
-  const p = $('#okPush'); p.hidden = !(cfg.push && cfg.push.on && PUSH_OK && Notification.permission !== 'denied');
-  pushSub().then(s => { $('#okPushT').textContent = s ? 'Avisos já ativados' : 'Ativar avisos neste aparelho'; p.disabled = !!s; });
-  const a = $('#okApp'); a.hidden = !cfg.appUrl; if (cfg.appUrl) { a.href = cfg.appUrl; $('#okAppT').textContent = cfg.appLabel || 'Baixar aplicativo'; }
-  const b = $('#okApp2'); b.hidden = !cfg.clienteAppUrl; if (cfg.clienteAppUrl) { b.href = cfg.clienteAppUrl; $('#okApp2T').textContent = cfg.clienteAppLabel || 'App da área do cliente'; }
-  fillContato();
-}
-function fillContato() { const c = (me && me.contato) || {}; $$('[data-cform]').forEach(f => { f.whatsapp.value = c.whatsapp ? c.whatsapp.replace(/^55(\d\d)(\d{4,5})(\d{4})$/, '($1) $2-$3') : ''; f.email.value = c.email || ''; }); }
-async function salvaContato(ev) {
-  ev.preventDefault(); const f = ev.target, er = f.querySelector('.ferr'), b = f.querySelector('button'); er.hidden = true; b.disabled = true;
-  const { r, d } = await api('/api/cliente/contato', { method: 'POST', body: JSON.stringify({ whatsapp: f.whatsapp.value, email: f.email.value }) });
-  b.disabled = false;
-  if (!r.ok) { er.hidden = false; er.querySelector('span').textContent = d.error || 'Não foi possível salvar agora.'; return; }
-  me.contato = d.contato || {}; fillContato(); toast(me.contato.whatsapp || me.contato.email ? 'Contato salvo!' : 'Contato removido.');
 }
 function badView(t, p) { clearInterval(poll); clearInterval(pixTimer); if ($('#mRenew').hidden) openModal('#mRenew'); $('#badT').textContent = t; $('#badP').textContent = p; const w = $('#badWa'); w.hidden = !cfg.whatsapp; if (cfg.whatsapp) w.href = wa('pedido ' + ss.get('pd')); rnStep('Bad'); }
 async function checa(id, first) {
@@ -340,7 +324,6 @@ async function pushToggle() {
   $('#bRenew').onclick = openRenew; $('#aGuide').onclick = openGuide; $('#aPass').onclick = openPass;
   $('#qCopyU').onclick = () => copy(me.usuario, 'Usuário copiado!'); $('#qCopyAll').onclick = copiaTudo; $('#vCopyAll').onclick = copiaTudo;
   $('#vUuid').onclick = gerarUuid; $('#pushBtn').onclick = pushToggle;
-  $$('[data-cform]').forEach(f => f.addEventListener('submit', salvaContato)); $('#okPush').onclick = async () => { await pushToggle(); nextSteps(); };
   $('#rnGo').onclick = gerarPix; $('#pixNew').onclick = voltaRenew; $('#badBack').onclick = voltaRenew; $('#okBack').onclick = closeRenew;
   $('#pixCopy').onclick = () => copy(pixCode, 'Código Pix copiado!');
   const fromUrl = new URLSearchParams(location.search).get('pedido') || '';

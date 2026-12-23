@@ -180,7 +180,3 @@ b,.strong{font-weight:600}.strong{color:var(--tx)}
 .apar{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}.apar .dots{padding:0}
 @media(max-width:520px){.act:has(.apar){flex-wrap:wrap}}
 .item .min>.xs,.act .min>b{display:block}.item .min>.xs{margin-bottom:2px}
-
-.nxt{padding:16px;margin:16px 0 12px;text-align:left}.nxt>b{display:block;margin-bottom:2px}.nxt .act{background:var(--card)}
-.cform{display:flex;flex-direction:column;gap:10px;margin-top:12px}.cform input{height:44px;background:var(--surf);border:1px solid var(--bd2);border-radius:12px;padding:0 14px;font-size:.92rem}.cform input:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
-.nxt .act{margin-top:10px}.nxt .cform .ferr{margin-top:0}
