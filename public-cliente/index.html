@@ -12,8 +12,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script src="/cliente/theme.js?v=v30"></script>
-<link rel="stylesheet" href="/cliente/cliente.css?v=v30">
+<script src="/cliente/theme.js?v=v32"></script>
+<link rel="stylesheet" href="/cliente/cliente.css?v=v32">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -182,6 +182,15 @@
         <div class="box item scr"><div class="vt"><span class="ico ok"><svg><use href="#i-monitor-smartphone"/></svg></span><div><span class="dim xs">Limite de conexões simultâneas</span><b id="vScr" class="block"></b></div></div><div id="vDots" class="sdots"></div></div>
         <div class="btnrow wide"><button type="button" id="vCopyAll" class="btn accent block"><svg><use href="#i-clipboard-list"/></svg><span>Copiar tudo formatado</span></button><button type="button" id="vUuid" class="btn pill block" hidden><svg class="a"><use href="#i-key-round"/></svg><span>Gerar UUID do V2Ray</span></button></div>
       </div>
+    <div class="card pad">
+        <div class="rowh"><div><h2>Contato para avisos</h2><p class="dim s">Enviamos o aviso de vencimento por aqui, além das notificações</p></div></div>
+        <form class="cform" data-cform novalidate>
+          <input name="whatsapp" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="WhatsApp com DDD" aria-label="WhatsApp">
+          <input name="email" type="email" autocomplete="email" maxlength="120" placeholder="E-mail" aria-label="E-mail">
+          <p class="ferr" role="alert" hidden><svg><use href="#i-circle-alert"/></svg><span></span></p>
+          <button type="submit" class="btn pill block">Salvar contato</button>
+        </form>
+      </div>
     </section>
 
     <!-- pagamentos -->
@@ -221,6 +230,19 @@
       <div id="rnWait" class="center sp" hidden><div class="spin"></div><h3>Confirmando seu pagamento…</h3><p class="dim s">Pode levar alguns segundos. Não feche esta janela.</p></div>
       <div id="rnOk" class="center sp" hidden><span class="okbig"><svg><use href="#i-circle-check"/></svg></span><h3 id="okT">Pagamento aprovado!</h3><p class="dim s" id="okP"></p>
         <div class="box okdata"><div><span class="dim xs">Usuário</span><b id="okU" class="mono"></b></div><div><span class="dim xs">Válido até</span><b id="okD" class="ok-t tab-n"></b></div></div>
+        <div class="box nxt" id="okNext">
+          <b>Falta pouco: deixe tudo pronto</b>
+          <button type="button" class="box act" id="okPush" hidden><span class="ico"><svg><use href="#i-bell"/></svg></span><span class="min"><b id="okPushT">Ativar avisos neste aparelho</b><small class="dim">Receba o aviso antes do acesso vencer</small></span><svg class="chev"><use href="#i-chevron-right"/></svg></button>
+          <a class="box act" id="okApp" target="_blank" rel="noopener" hidden><span class="ico"><svg><use href="#i-download"/></svg></span><span class="min"><b id="okAppT">Baixar aplicativo</b><small class="dim">Instale e conecte</small></span><svg class="chev"><use href="#i-external-link"/></svg></a>
+          <a class="box act" id="okApp2" target="_blank" rel="noopener" hidden><span class="ico"><svg><use href="#i-smartphone"/></svg></span><span class="min"><b id="okApp2T">App da área do cliente</b><small class="dim">Acompanhe sua conta e receba avisos no celular</small></span><svg class="chev"><use href="#i-external-link"/></svg></a>
+          <form class="cform" data-cform novalidate>
+            <p class="dim s">Também avisamos por WhatsApp e e-mail antes de vencer (opcional):</p>
+            <input name="whatsapp" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="WhatsApp com DDD" aria-label="WhatsApp">
+            <input name="email" type="email" autocomplete="email" maxlength="120" placeholder="E-mail" aria-label="E-mail">
+            <p class="ferr" role="alert" hidden><svg><use href="#i-circle-alert"/></svg><span></span></p>
+            <button type="submit" class="btn pill block">Salvar contato</button>
+          </form>
+        </div>
         <button type="button" id="okBack" class="btn accent block">Voltar para minha conta</button></div>
       <div id="rnBad" class="center sp" hidden><span class="badbig"><svg><use href="#i-triangle-alert"/></svg></span><h3 id="badT">Não conseguimos concluir</h3><p class="dim s" id="badP"></p>
         <button type="button" id="badBack" class="btn pill block">Voltar</button><a id="badWa" class="btn pill block" target="_blank" rel="noopener" hidden><svg class="g"><use href="#i-wa"/></svg>Falar no WhatsApp</a></div>
@@ -254,6 +276,6 @@
   </div>
 </div>
 
-<script src="/cliente/cliente.js?v=v30"></script>
+<script src="/cliente/cliente.js?v=v32"></script>
 </body>
 </html>
