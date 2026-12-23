@@ -1333,7 +1333,7 @@ async function avisaVencimentos() {
   const destinos = new Set([...Object.keys(S.push.subs || {}), ...Object.keys((FCM.on && S.fcm.tokens) || {})]);
   for (const u of destinos) {
     const su = users.get(u);
-    if (!su) { if (S.contatos) delete S.contatos[u]; delete S.push.subs[u]; delete S.push.sent[u]; if (FCM.on) delete S.fcm.tokens[u]; save(); continue; }
+    if (!su) { delete S.push.subs[u]; delete S.push.sent[u]; if (FCM.on) delete S.fcm.tokens[u]; save(); continue; }
     if ((S.meta[u] || {}).blocked || S.tst.some(t => t.u === u) || !su.expira) continue;
     const dias = Math.round((Date.parse(su.expira + 'T00:00:00Z') - Date.parse(hoje + 'T00:00:00Z')) / DIA);
     if (!PUSH.dias.includes(dias)) continue;
@@ -1412,7 +1412,7 @@ if (CLI.on) {
     const dias = expira ? Math.round((Date.parse(expira + 'T00:00:00Z') - Date.parse(hoje + 'T00:00:00Z')) / DIA) : null;
     return {
       usuario: u, expira, dias, status, limite: meta.blocked ? (meta.prevLimite || 1) : (readLimits().get(u) || 1),
-      teste: S.tst.some(t => t.u === u), plano: (ultimoPlano(u) || {}).nome || null, contato: (S.contatos && S.contatos[u]) || {}, planoInfo: ultimoPlano(u), ativas: (await conexoes())[u] || 0, xray: XR.on, ...xrayInfo(u), host: T.host || '', porta: T.sshPort,
+      teste: S.tst.some(t => t.u === u), plano: (ultimoPlano(u) || {}).nome || null, planoInfo: ultimoPlano(u), ativas: (await conexoes())[u] || 0, xray: XR.on, ...xrayInfo(u), host: T.host || '', porta: T.sshPort,
       vendas: SALE.on, planos: SALE.on ? SALE.planos.map(({ id, nome, dias, preco, limite, destaque }) => ({ id, nome, dias, preco, limite, destaque })) : []
     };
   }));
@@ -1466,17 +1466,6 @@ if (CLI.on) {
   }));
 
   // --- avisos de vencimento pelo app Android (token do Firebase Cloud Messaging) ---
-  // contato do cliente (WhatsApp e e-mail) para os avisos de vencimento
-  app.post('/api/cliente/contato', lim(10, 10 * 60e3, 'Muitas tentativas. Aguarde alguns minutos.'), cli, run(async req => {
-    const b = req.body || {}, u = req.cu;
-    let wa = String(b.whatsapp || '').replace(/\D/g, ''), email = String(b.email || '').trim().toLowerCase();
-    if (wa && wa.length <= 11) wa = '55' + wa;
-    if (wa && !/^\d{12,13}$/.test(wa)) throw fail('WhatsApp inválido. Digite com DDD, por exemplo 11 91234-5678.');
-    if (email && !/^[^@\s]{1,64}@[^@\s]{1,120}\.[^@\s]{2,}$/.test(email)) throw fail('E-mail inválido.');
-    S.contatos = S.contatos || {};
-    if (!wa && !email) delete S.contatos[u]; else S.contatos[u] = { whatsapp: wa, email, em: Date.now() };
-    save(); return { ok: true, contato: S.contatos[u] || {} };
-  }));
   app.post('/api/cliente/fcm/sub', lim(12), cli, run(async req => {
     if (!FCM.on) throw fail('Avisos pelo app não estão ativos neste servidor.');
     const t = String((req.body || {}).token || '');
